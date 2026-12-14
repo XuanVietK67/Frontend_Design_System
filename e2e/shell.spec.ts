@@ -20,6 +20,55 @@ test('chọn "Tối" ở "Chế độ": html có class dark, URL có theme=dark,
   await expect(page).toHaveURL(/theme=dark/);
 });
 
+test('chọn "Thoáng" ở "Mật độ": html data-density, URL có density=comfortable, reload giữ nguyên', async ({ page }) => {
+  await open(page);
+  await expect(page.locator('html')).toHaveAttribute('data-density', 'compact');
+  await expect(page.getByRole('combobox', { name: 'Mật độ' }).locator('option')).toHaveText(['Gọn', 'Thoáng']);
+
+  await page.getByRole('combobox', { name: 'Mật độ' }).selectOption({ label: 'Thoáng' });
+  await expect(page.locator('html')).toHaveAttribute('data-density', 'comfortable');
+  await expect(page).toHaveURL(/density=comfortable/);
+
+  await page.reload();
+  await page.waitForSelector('html[data-ds-ready="true"]');
+  await expect(page.locator('html')).toHaveAttribute('data-density', 'comfortable');
+  await expect(page.getByRole('combobox', { name: 'Mật độ' })).toHaveValue('comfortable');
+});
+
+test('density lạ về compact', async ({ page }) => {
+  await open(page, '?density=khong-co');
+  await expect(page.locator('html')).toHaveAttribute('data-density', 'compact');
+});
+
+test('workspace: --ds-row-h tính được khác nhau giữa hai mật độ', async ({ page }) => {
+  // Đo chiều cao thật của một phần tử `h-row` ở mỗi mật độ: tính được, không phải chuỗi thô.
+  const rowH = async (density: string) => {
+    await open(page, `?system=workspace&density=${density}`);
+    return page.evaluate(() => {
+      const probe = document.createElement('div');
+      probe.style.height = 'var(--ds-row-h)';
+      probe.style.position = 'absolute';
+      document.body.appendChild(probe);
+      const h = probe.getBoundingClientRect().height;
+      probe.remove();
+      return h;
+    });
+  };
+  const compact = await rowH('compact');
+  const comfortable = await rowH('comfortable');
+  expect(compact).toBeGreaterThan(0);
+  expect(comfortable).toBeGreaterThan(compact);
+});
+
+test('workspace: font body bắt đầu bằng "Inter Variable" và có glyph tiếng Việt (DS-CORE-51)', async ({ page }) => {
+  await open(page, '?system=workspace');
+  await page.evaluate(() => document.fonts.ready);
+  const family = await page.evaluate(() => getComputedStyle(document.body).fontFamily);
+  expect(family).toMatch(/^"?Inter Variable"?/);
+  const ok = await page.evaluate(() => document.fonts.check('14px "Inter Variable"', 'ắ ộ ữ'));
+  expect(ok).toBe(true);
+});
+
 test('"Hệ thống" liệt kê đủ mọi system', async ({ page }) => {
   await open(page);
   const options = await page.getByLabel('Hệ thống').locator('option').allTextContents();

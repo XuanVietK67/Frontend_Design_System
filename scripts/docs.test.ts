@@ -84,7 +84,7 @@ describe('parseContract(core/tokens/contract.md)', () => {
     radius: ['sm', 'md', 'lg', 'xl'].map((k) => `radius-${k}`),
     shadow: ['sm', 'md', 'lg'].map((k) => `shadow-${k}`),
     motion: ['duration-fast', 'duration-normal', 'ease-standard'],
-    density: ['control-h-sm', 'control-h-md', 'control-h-lg', 'row-h'],
+    density: ['control-h-sm', 'control-h-md', 'control-h-lg', 'row-h', 'control-px', 'font-size-table'],
     layout: ['content-max-w', 'header-h', 'sidebar-w'],
   };
 
@@ -173,6 +173,12 @@ describe('core/tokens/theme.css', () => {
     }
   });
 
+  it('có --spacing-control-x và --text-table trỏ tới token density', () => {
+    const css = read('core/tokens/theme.css');
+    expect(css).toMatch(/--spacing-control-x\s*:\s*var\(--ds-control-px\)/);
+    expect(css).toMatch(/--text-table\s*:\s*var\(--ds-font-size-table\)/);
+  });
+
   it('khai báo @custom-variant dark và reset --color-*', () => {
     const css = read('core/tokens/theme.css');
     expect(css).toMatch(/@custom-variant\s+dark\s*\(&:where\(\.dark,\s*\.dark \*\)\)/);
@@ -184,5 +190,129 @@ describe('checkDs trên chính repo', () => {
   it('trả [] (core, systems, playground sạch)', async () => {
     const { checkDs } = await import('./check-ds.mjs');
     expect(checkDs(root)).toEqual([]);
+  });
+});
+
+const DENSITY_TOKENS = [
+  'control-h-sm', 'control-h-md', 'control-h-lg', 'row-h', 'control-px', 'font-size-table',
+].map((n) => `--ds-${n}`);
+
+function declarations(block: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const m of block.matchAll(/(--ds-[\w-]+)\s*:\s*([^;]+);/g)) out[m[1]] = m[2].trim();
+  return out;
+}
+
+describe('systems/workspace/tokens.css (mật độ)', () => {
+  const css = () => read('systems/workspace/tokens.css');
+
+  it('có khối [data-density="comfortable"] định nghĩa đủ 6 token density', () => {
+    const m = css().match(/\[data-density="comfortable"\]\s*\{([^}]*)\}/);
+    expect(m, 'thiếu khối comfortable').toBeTruthy();
+    const decl = declarations(m![1]);
+    for (const t of DENSITY_TOKENS) expect(decl[t], `thiếu ${t}`).toBeTruthy();
+  });
+
+  it('--ds-row-h comfortable khác :root', () => {
+    const c = css();
+    const rootBlock = c.match(/:root\s*\{([^}]*)\}/)![1];
+    const comf = c.match(/\[data-density="comfortable"\]\s*\{([^}]*)\}/)![1];
+    expect(declarations(comf)['--ds-row-h']).not.toBe(declarations(rootBlock)['--ds-row-h']);
+  });
+});
+
+describe('systems/workspace/DESIGN.md', () => {
+  const lines = () => read('systems/workspace/DESIGN.md').split('\n');
+  const WS_LINE = /^\s*(?:[-*+]\s+|\|\s*)?(?:\*\*|`)?(DS-WS-\d{2})\b/;
+
+  it('không quá 150 dòng', () => {
+    const l = lines();
+    expect(l.at(-1) === '' ? l.length - 1 : l.length).toBeLessThanOrEqual(150);
+  });
+
+  it('có DS-WS-01..09, mỗi dòng quy tắc có "Kiểm bằng:"', () => {
+    const ruleLines = lines().filter((l) => WS_LINE.test(l));
+    const codes = ruleLines.map((l) => l.match(WS_LINE)![1]);
+    for (let i = 1; i <= 9; i++) expect(codes, `thiếu DS-WS-0${i}`).toContain(`DS-WS-0${i}`);
+    for (const line of ruleLines) expect(line, line).toMatch(/Kiểm bằng:/);
+  });
+
+  it('có các heading bắt buộc', () => {
+    const text = read('systems/workspace/DESIGN.md');
+    for (const h of [
+      '## Khi nào dùng',
+      '## Khi không dùng',
+      '## Quy tắc riêng (DS-WS)',
+      '## Anti-pattern',
+      '## Cài đặt',
+    ]) {
+      expect(text, h).toContain(h);
+    }
+  });
+});
+
+describe('catalog.md', () => {
+  it('có dòng system workspace', () => {
+    expect(read('catalog.md')).toMatch(/^\|\s*`?workspace`?\s*\|/m);
+  });
+});
+
+const UI_DIRS = [
+  'button', 'icon-button', 'input', 'textarea', 'field', 'checkbox', 'radio', 'switch', 'badge',
+  'avatar', 'skeleton', 'empty-state', 'table', 'pagination', 'select', 'combobox', 'tabs',
+  'tooltip', 'dropdown-menu', 'dialog', 'sheet', 'toast', 'command',
+];
+
+describe('core/ui', () => {
+  it('có 23 thư mục component', () => {
+    expect(UI_DIRS).toHaveLength(23);
+  });
+
+  for (const name of UI_DIRS) {
+    it(`${name}: README đủ 4 heading và có *.demo.tsx`, () => {
+      const dir = path.join(root, 'core/ui', name);
+      expect(fs.existsSync(dir), `thiếu thư mục core/ui/${name}`).toBe(true);
+      const readme = fs.readFileSync(path.join(dir, 'README.md'), 'utf8');
+      for (const h of ['## Khi nào dùng', '## Props', '## A11y', '## Không nên']) {
+        expect(readme, `${name}: thiếu ${h}`).toContain(h);
+      }
+      expect(readme.split('\n').length).toBeLessThanOrEqual(61);
+      expect(fs.readdirSync(dir).some((f) => f.endsWith('.demo.tsx')), `${name}: thiếu demo`).toBe(true);
+    });
+  }
+});
+
+describe('tên sản phẩm tham chiếu', () => {
+  it('không xuất hiện ngoài systems/*/analysis.md, docs/references, package-lock.json', async () => {
+    const { execFileSync } = await import('node:child_process');
+    const ref = fs
+      .readdirSync(path.join(root, 'docs/references'))
+      .find((f) => f.startsWith('danh-sách-25'))!;
+    const names = new Set<string>(['Geist', 'Supabase']);
+    for (const line of read(`docs/references/${ref}`).split('\n')) {
+      if (!line.includes('$\\rightarrow$')) continue;
+      for (const m of line.matchAll(/\*\*\d+\.\s+([^*]+?)\*\*/g)) names.add(m[1].trim());
+    }
+    expect(names.size).toBeGreaterThanOrEqual(25);
+    const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const re = new RegExp(`(?<![\\p{L}\\p{N}])(?:${[...names].map(escape).join('|')})(?![\\p{L}\\p{N}])`, 'u');
+
+    const files = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], {
+      cwd: root,
+      encoding: 'utf8',
+    })
+      .split('\0')
+      .filter(Boolean)
+      .filter((f) => !/^systems\/[^/]+\/analysis\.md$/.test(f))
+      .filter((f) => !f.startsWith('docs/references/'))
+      .filter((f) => f !== 'package-lock.json' && f !== 'scripts/docs.test.ts')
+      .filter((f) => fs.existsSync(path.join(root, f)) && !/\.(png|jpe?g|woff2?|ico)$/.test(f));
+
+    const hits: string[] = [];
+    for (const f of files) {
+      const m = fs.readFileSync(path.join(root, f), 'utf8').match(re);
+      if (m) hits.push(`${f}: ${m[0]}`);
+    }
+    expect(hits).toEqual([]);
   });
 });

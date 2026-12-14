@@ -120,20 +120,53 @@ export function TokensPage() {
 
       <section aria-labelledby="heading-density" className="space-y-4">
         <h2 id="heading-density" className="text-lg font-semibold text-text">
-          Chiều cao điều khiển
+          Mật độ
         </h2>
         <div className="space-y-3 rounded-md border border-border bg-surface-raised p-4">
-          {densityTokens.map((token) => (
-            <div key={token.name} className="flex flex-wrap items-center gap-3">
-              <div
-                className="flex min-w-32 items-center rounded-md border border-border-strong bg-surface-muted px-3 text-sm text-text"
-                style={{ height: `var(${token.name})` }}
-              >
-                Mẫu điều khiển
+          {densityTokens.map((token) => {
+            if (token.name === '--ds-control-px') {
+              return (
+                <div key={token.name} className="flex flex-wrap items-center gap-3">
+                  <div
+                    className="inline-flex h-control-md items-center rounded-md border border-border-strong bg-surface-muted text-sm text-text"
+                    style={{
+                      paddingLeft: `var(${token.name})`,
+                      paddingRight: `var(${token.name})`,
+                    }}
+                  >
+                    Đệm ngang điều khiển
+                  </div>
+                  <span className="break-all font-mono text-xs text-text-muted">{token.name}</span>
+                </div>
+              );
+            }
+
+            if (token.name === '--ds-font-size-table') {
+              return (
+                <div key={token.name} className="flex flex-wrap items-center gap-3">
+                  <p
+                    className="rounded-md border border-border bg-surface-muted px-control-x py-1.5 text-text tabular-nums"
+                    style={{ fontSize: `var(${token.name})` }}
+                  >
+                    Dòng dữ liệu bảng mẫu · 1.234.567 ₫ · 14/12/2026
+                  </p>
+                  <span className="break-all font-mono text-xs text-text-muted">{token.name}</span>
+                </div>
+              );
+            }
+
+            return (
+              <div key={token.name} className="flex flex-wrap items-center gap-3">
+                <div
+                  className="flex min-w-32 items-center rounded-md border border-border-strong bg-surface-muted px-control-x text-sm text-text"
+                  style={{ height: `var(${token.name})` }}
+                >
+                  Mẫu chiều cao
+                </div>
+                <span className="break-all font-mono text-xs text-text-muted">{token.name}</span>
               </div>
-              <span className="break-all font-mono text-xs text-text-muted">{token.name}</span>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
     </div>

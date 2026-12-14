@@ -88,6 +88,8 @@
   --ds-control-h-md: 2.25rem;
   --ds-control-h-lg: 2.75rem;
   --ds-row-h: 2.75rem;
+  --ds-control-px: 0.75rem;
+  --ds-font-size-table: 0.875rem;
 
   /* Bố cục */
   --ds-content-max-w: 72rem;
