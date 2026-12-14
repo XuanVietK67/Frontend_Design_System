@@ -382,6 +382,33 @@ describe('CHANGELOG.md và version', () => {
   });
 });
 
+describe('locale en (#13)', () => {
+  const ruleLine = (code: string) =>
+    read('core/RULES.md')
+      .split('\n')
+      .find((l) => new RegExp(`${code}\\b`).test(l)) ?? '';
+
+  it('catalog.md, docs/agent-guide.md, README.md nhắc --locale', () => {
+    for (const f of ['catalog.md', 'docs/agent-guide.md', 'README.md']) {
+      expect(read(f), f).toContain('--locale');
+    }
+  });
+
+  it('catalog.md: product có nội dung tiếng Anh chọn --locale en', () => {
+    expect(read('catalog.md')).toMatch(/tiếng Anh[^\n]*--locale en|--locale en[^\n]*tiếng Anh/);
+  });
+
+  it('RULES: DS-CORE-51 nhắc locale, DS-CORE-53 nhắc en-US', () => {
+    expect(ruleLine('DS-CORE-51')).toContain('locale');
+    expect(ruleLine('DS-CORE-53')).toContain('en-US');
+  });
+
+  it('CHANGELOG có "## [0.2.0]" và package.json version 0.2.0', () => {
+    expect(read('CHANGELOG.md')).toContain('## [0.2.0]');
+    expect((JSON.parse(read('package.json')) as { version: string }).version).toBe('0.2.0');
+  });
+});
+
 describe('package.json: test:install', () => {
   it('có script test:install chạy install-smoke.mjs', () => {
     const pkg = JSON.parse(read('package.json')) as { scripts: Record<string, string> };

@@ -18,6 +18,7 @@ type Manifest = {
   version: string;
   commit: string | null;
   patterns: string[];
+  locale?: string;
   dependencies: Record<string, string>;
   devDependencies: Record<string, string>;
   files: Record<string, string>;
@@ -50,9 +51,10 @@ async function install(
   target: string,
   patterns: string[] | undefined,
   system = 'workspace',
+  locale?: string,
 ): Promise<Result> {
   const mod = await import('./install-ds.mjs');
-  return mod.installDs({ system, target, patterns, root: repoRoot }) as Result;
+  return mod.installDs({ system, target, patterns, locale, root: repoRoot }) as Result;
 }
 
 const cli = (...args: string[]) =>
@@ -79,6 +81,9 @@ describe('installDs: bố cục cài', () => {
       'core/ui/button/button.tsx',
       'core/ui/README.md',
       'core/lib/utils.ts',
+      'core/i18n/vi.ts',
+      'core/i18n/en.ts',
+      'core/i18n/locale.ts',
       'systems/workspace/DESIGN.md',
       'systems/workspace/tokens.css',
       'systems/workspace/fonts.ts',
@@ -97,6 +102,7 @@ describe('installDs: bố cục cài', () => {
       expect(/(^|[.-])demo([.-]|$)/.test(name), `file demo: ${f}`).toBe(false);
       expect(/\.test\./.test(name), `file test: ${f}`).toBe(false);
       expect(name, f).not.toBe('analysis.md');
+      expect(f, f).not.toBe('core/i18n/i18n.test.ts');
       expect(f.startsWith('systems/workspace/patterns/task/'), f).toBe(false);
       expect(f.startsWith('systems/workspace/patterns/transaction/'), f).toBe(false);
       expect(f.startsWith('systems/workspace/patterns/app-shell/'), f).toBe(false);
@@ -328,6 +334,89 @@ describe('installDs: chạy lại', () => {
   });
 });
 
+describe('installDs: locale', () => {
+  const LOCALE_TS = 'core/i18n/locale.ts';
+  const rewriteManifest = (target: string, m: Manifest) =>
+    fs.writeFileSync(at(target, 'design-system.json'), `${JSON.stringify(m, null, 2)}\n`);
+
+  it('mặc định → manifest.locale "vi", locale.ts giống file repo', async () => {
+    const target = mkTarget();
+    const r = await install(target, ['record']);
+    expect(r.manifest.locale).toBe('vi');
+    expect(readManifestFile(target).locale).toBe('vi');
+    expect(fs.readFileSync(at(target, LOCALE_TS), 'utf8')).toBe(
+      fs.readFileSync(path.join(repoRoot, LOCALE_TS), 'utf8'),
+    );
+  });
+
+  it('locale en → manifest en, locale.ts trỏ en-US, cài cả vi.ts và en.ts', async () => {
+    const target = mkTarget();
+    const r = await install(target, ['record'], 'workspace', 'en');
+    expect(r.status).toBe('ok');
+    expect(r.manifest.locale).toBe('en');
+    const text = fs.readFileSync(at(target, LOCALE_TS), 'utf8');
+    expect(text).toContain("from './en'");
+    expect(text).toContain("'en-US'");
+    expect(fs.existsSync(at(target, 'core/i18n/vi.ts'))).toBe(true);
+    expect(fs.existsSync(at(target, 'core/i18n/en.ts'))).toBe(true);
+    expect(sha(fs.readFileSync(at(target, LOCALE_TS)))).toBe(readManifestFile(target).files[LOCALE_TS]);
+  });
+
+  it('chạy lại không có locale → giữ en', async () => {
+    const target = mkTarget();
+    await install(target, ['record'], 'workspace', 'en');
+    const r = await install(target, undefined);
+    expect(r.status).toBe('ok');
+    expect(r.manifest.locale).toBe('en');
+    expect(fs.readFileSync(at(target, LOCALE_TS), 'utf8')).toContain("from './en'");
+  });
+
+  it('đổi en → vi ghi lại locale.ts', async () => {
+    const target = mkTarget();
+    await install(target, ['record'], 'workspace', 'en');
+    const r = await install(target, ['record'], 'workspace', 'vi');
+    expect(r.status).toBe('ok');
+    expect(r.manifest.locale).toBe('vi');
+    expect(fs.readFileSync(at(target, LOCALE_TS), 'utf8')).toBe(
+      fs.readFileSync(path.join(repoRoot, LOCALE_TS), 'utf8'),
+    );
+  });
+
+  it('product đã cài v0.1.0 (manifest chưa có locale) → hiểu là vi, không xung đột', async () => {
+    const target = mkTarget();
+    await install(target, ['record']);
+    const m = readManifestFile(target);
+    delete m.locale;
+    for (const f of Object.keys(m.files)) {
+      if (f.startsWith('core/i18n/')) {
+        delete m.files[f];
+        fs.rmSync(at(target, f));
+      }
+    }
+    // pagination.tsx như bản v0.1.0: nội dung khác bản nguồn, hash khớp manifest.
+    const pag = 'core/ui/pagination/pagination.tsx';
+    const old = `${fs.readFileSync(at(target, pag), 'utf8')}\n// v0.1.0\n`;
+    fs.writeFileSync(at(target, pag), old);
+    m.files[pag] = sha(old);
+    rewriteManifest(target, m);
+
+    const r = await install(target, undefined);
+    expect(r.status).toBe('ok');
+    expect(r.conflicts).toEqual([]);
+    expect(r.manifest.locale).toBe('vi');
+    expect(fs.existsSync(at(target, LOCALE_TS))).toBe(true);
+    expect(fs.readFileSync(at(target, pag), 'utf8')).not.toContain('// v0.1.0');
+  });
+
+  it('locale lạ → throw, liệt kê en, vi', async () => {
+    const mod = await import('./install-ds.mjs');
+    const target = mkTarget();
+    expect(() =>
+      mod.installDs({ system: 'workspace', target, patterns: [], locale: 'fr', root: repoRoot }),
+    ).toThrow(/en, vi/);
+  });
+});
+
 describe('installDs: lỗi dùng', () => {
   it('system lạ, _template, pattern lạ → throw', async () => {
     const mod = await import('./install-ds.mjs');
@@ -386,6 +475,25 @@ describe('CLI install-ds.mjs', () => {
     const r = cli('workspace', target);
     expect(r.status).toBe(1);
     expect(r.stdout + r.stderr).toContain(rel);
+  });
+
+  it('--locale en và --locale=en → exit 0, manifest en', () => {
+    const a = mkTarget();
+    expect(cli('workspace', a, '--locale', 'en').status).toBe(0);
+    expect(readManifestFile(a).locale).toBe('en');
+    const b = mkTarget();
+    expect(cli('workspace', b, '--locale=en').status).toBe(0);
+    expect(readManifestFile(b).locale).toBe('en');
+  });
+
+  it('--locale fr → exit 2, liệt kê en, vi', () => {
+    const r = cli('workspace', mkTarget(), '--locale', 'fr');
+    expect(r.status).toBe(2);
+    expect(r.stderr + r.stdout).toContain('en, vi');
+  });
+
+  it('--locale không có giá trị → exit 2', () => {
+    expect(cli('workspace', mkTarget(), '--locale').status).toBe(2);
   });
 
   it('--patterns "" lần đầu và chạy lại không patterns: exit 0', () => {

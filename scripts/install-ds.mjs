@@ -8,6 +8,8 @@ const DEFAULT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 
 const DEMO_FILE_RE = /(^|[.-])demo([.-]|$)/;
 const TEST_FILE_RE = /\.test\./;
 const CODE_FILE_RE = /\.(ts|tsx|mjs)$/;
+const LOCALES = { en: 'en-US', vi: 'vi-VN' };
+const VALID_LOCALES = Object.keys(LOCALES).sort();
 
 function sha256(content) {
   return crypto.createHash('sha256').update(content).digest('hex');
@@ -140,6 +142,7 @@ function collectSourceFiles(root, system, selectedPatterns) {
   addIfExists('core/tokens/theme.css');
   addIfExists('core/tokens/base.css');
 
+  collectFilesRecursively(root, 'core/i18n', files);
   collectFilesRecursively(root, 'core/lib', files);
   collectFilesRecursively(root, 'core/ui', files);
 
@@ -177,6 +180,17 @@ function generateStylesCss(system) {
   ].join('\n');
 }
 
+function generateLocaleTs(locale) {
+  const intlLocale = LOCALES[locale];
+  return [
+    '// Sinh bởi scripts/install-ds.mjs theo --locale. Không sửa tay (DS-CORE-06).',
+    `export { ${locale}Messages as messages } from './${locale}';`,
+    `export const locale = '${locale}';`,
+    `export const intlLocale = '${intlLocale}';`,
+    '',
+  ].join('\n');
+}
+
 function pruneEmptyDirs(dir, stopAt) {
   let current = dir;
   while (current !== stopAt && current.startsWith(stopAt + path.sep)) {
@@ -193,9 +207,9 @@ function pruneEmptyDirs(dir, stopAt) {
 
 /**
  * Cài hoặc cập nhật một design system vào `<target>/src/design-system`.
- * @param {{ system: string; target: string; patterns?: string[]; root?: string }} options
+ * @param {{ system: string; target: string; patterns?: string[]; locale?: string; root?: string }} options
  */
-export function installDs({ system, target, patterns, root = DEFAULT_ROOT }) {
+export function installDs({ system, target, patterns, locale, root = DEFAULT_ROOT }) {
   const absRoot = path.resolve(root);
   const validSystems = listValidSystems(absRoot);
 
@@ -238,6 +252,13 @@ export function installDs({ system, target, patterns, root = DEFAULT_ROOT }) {
   }
   const selectedPatterns = [...new Set(resolvedPatterns)].sort();
 
+  const resolvedLocale = locale === undefined ? (prevManifest?.locale ?? 'vi') : locale;
+  if (!Object.hasOwn(LOCALES, resolvedLocale)) {
+    throw new Error(
+      `Locale không hợp lệ: "${resolvedLocale}". Các locale hợp lệ: ${VALID_LOCALES.join(', ')}`,
+    );
+  }
+
   const repoPkg = JSON.parse(fs.readFileSync(path.join(absRoot, 'package.json'), 'utf8'));
   const pkgRange = (name) => repoPkg.dependencies?.[name] ?? repoPkg.devDependencies?.[name];
 
@@ -266,6 +287,7 @@ export function installDs({ system, target, patterns, root = DEFAULT_ROOT }) {
     desired.set(rel, contentBuf);
   }
 
+  desired.set('core/i18n/locale.ts', Buffer.from(generateLocaleTs(resolvedLocale), 'utf8'));
   desired.set('styles.css', Buffer.from(generateStylesCss(system), 'utf8'));
 
   const prevFiles = prevManifest?.files ?? {};
@@ -320,6 +342,7 @@ export function installDs({ system, target, patterns, root = DEFAULT_ROOT }) {
     dependencies: sortObject(dependencies),
     devDependencies: sortObject(devDependencies),
     files: sortObject(fileHashes),
+    locale: resolvedLocale,
     patterns: selectedPatterns,
     system,
     version: repoPkg.version ?? '0.0.0',
@@ -373,6 +396,7 @@ export function installDs({ system, target, patterns, root = DEFAULT_ROOT }) {
 function parseCliArgs(argv) {
   const positional = [];
   let patterns;
+  let locale;
 
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
@@ -386,6 +410,14 @@ function parseCliArgs(argv) {
     } else if (arg.startsWith('--patterns=')) {
       const raw = arg.slice('--patterns='.length);
       patterns = raw === '' ? [] : raw.split(',').map((s) => s.trim()).filter(Boolean);
+    } else if (arg === '--locale') {
+      if (i + 1 >= argv.length) {
+        throw new Error('Thiếu giá trị locale sau --locale');
+      }
+      locale = argv[i + 1];
+      i += 1;
+    } else if (arg.startsWith('--locale=')) {
+      locale = arg.slice('--locale='.length);
     } else if (arg.startsWith('-')) {
       throw new Error(`Cờ không hợp lệ: ${arg}`);
     } else {
@@ -395,7 +427,7 @@ function parseCliArgs(argv) {
 
   if (positional.length < 2) {
     throw new Error(
-      'Cách dùng: node scripts/install-ds.mjs <system> <thư-mục-product> [--patterns a,b]',
+      'Cách dùng: node scripts/install-ds.mjs <system> <thư-mục-product> [--patterns a,b] [--locale en|vi]',
     );
   }
 
@@ -403,6 +435,7 @@ function parseCliArgs(argv) {
     system: positional[0],
     target: positional[1],
     patterns,
+    locale,
   };
 }
 
@@ -424,6 +457,7 @@ if (isMain) {
       system: parsed.system,
       target: parsed.target,
       patterns: parsed.patterns,
+      locale: parsed.locale,
     });
   } catch (err) {
     console.error(err instanceof Error ? err.message : String(err));
@@ -443,7 +477,7 @@ if (isMain) {
 
   const { manifest, written, removed } = result;
   console.log(
-    `Đã cài ${manifest.system}@${manifest.version}: ghi ${written.length} file, xóa ${removed.length} file.`,
+    `Đã cài ${manifest.system}@${manifest.version} (locale ${manifest.locale}): ghi ${written.length} file, xóa ${removed.length} file.`,
   );
 
   const toQuotedSpecs = (deps) =>

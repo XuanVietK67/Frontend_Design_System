@@ -10,6 +10,7 @@ import {
   Search,
   User,
 } from 'lucide-react';
+import { messages } from '@core/i18n/locale';
 import { cn } from '@core/lib/utils';
 import { Avatar } from '@core/ui/avatar/avatar';
 import {
@@ -136,12 +137,14 @@ export function AppShell({
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [commandOpen, openCommand]);
 
-  const collapseLabel = collapsed ? 'Mở rộng thanh bên' : 'Thu gọn thanh bên';
+  const collapseLabel = collapsed
+    ? messages.appShell.expandSidebar
+    : messages.appShell.collapseSidebar;
 
   return (
     <div className="flex min-h-screen bg-surface text-text">
       <aside
-        aria-label="Thanh bên"
+        aria-label={messages.appShell.sidebar}
         className={cn(
           'sticky top-0 hidden h-screen shrink-0 flex-col border-r border-border bg-surface-raised md:flex',
           collapsed ? 'w-14' : 'w-sidebar',
@@ -181,7 +184,7 @@ export function AppShell({
 
         <nav
           id={navId}
-          aria-label="Điều hướng chính"
+          aria-label={messages.appShell.mainNav}
           className="flex-1 overflow-y-auto p-2"
         >
           <ul className="space-y-1">
@@ -234,24 +237,24 @@ export function AppShell({
                     <IconButton
                       size="sm"
                       variant="ghost"
-                      aria-label="Mở menu điều hướng"
+                      aria-label={messages.appShell.openNav}
                       className="md:hidden"
                     >
                       <Menu aria-hidden="true" className="size-4" />
                     </IconButton>
                   </SheetTrigger>
                 </TooltipTrigger>
-                <TooltipContent side="bottom">Mở menu điều hướng</TooltipContent>
+                <TooltipContent side="bottom">{messages.appShell.openNav}</TooltipContent>
               </Tooltip>
 
               <SheetContent side="left" className="w-72 p-0">
                 <SheetHeader className="border-b border-border px-4 py-3">
-                  <SheetTitle>Điều hướng</SheetTitle>
+                  <SheetTitle>{messages.appShell.navTitle}</SheetTitle>
                   <SheetDescription className="sr-only">
-                    Chuyển giữa các phân hệ chính của {brandName}.
+                    {messages.appShell.navDescription(brandName)}
                   </SheetDescription>
                 </SheetHeader>
-                <nav aria-label="Điều hướng chính" className="flex-1 overflow-y-auto p-3">
+                <nav aria-label={messages.appShell.mainNav} className="flex-1 overflow-y-auto p-3">
                   <p className="mb-2 px-2.5 text-xs font-semibold text-text-muted">
                     {brandName}
                   </p>
@@ -288,7 +291,7 @@ export function AppShell({
               </SheetContent>
             </Sheet>
 
-            <nav aria-label="Đường dẫn" className="min-w-0">
+            <nav aria-label={messages.appShell.breadcrumb} className="min-w-0">
               <ol className="flex min-w-0 items-center gap-1.5 text-sm">
                 {breadcrumbs.map((crumb, index) => {
                   const isLast = index === breadcrumbs.length - 1;
@@ -337,7 +340,7 @@ export function AppShell({
               )}
             >
               <Search aria-hidden="true" className="size-4 shrink-0" />
-              <span>Tìm kiếm hoặc chạy lệnh</span>
+              <span>{messages.appShell.search}</span>
               <kbd
                 aria-hidden="true"
                 className="ml-2 rounded-sm border border-border bg-surface-raised px-1.5 py-0.5 font-mono text-xs text-text-muted"
@@ -351,7 +354,7 @@ export function AppShell({
                 <IconButton
                   size="sm"
                   variant="ghost"
-                  aria-label="Tìm kiếm hoặc chạy lệnh"
+                  aria-label={messages.appShell.search}
                   aria-keyshortcuts="Control+K Meta+K"
                   onClick={(event) => openCommand(event.currentTarget)}
                   className="md:hidden"
@@ -360,7 +363,7 @@ export function AppShell({
                 </IconButton>
               </TooltipTrigger>
               <TooltipContent side="bottom" shortcut={shortcutHint}>
-                Tìm kiếm hoặc chạy lệnh
+                {messages.appShell.search}
               </TooltipContent>
             </Tooltip>
 
@@ -375,7 +378,7 @@ export function AppShell({
                   )}
                 >
                   <Avatar name={user.name} size="sm" aria-hidden="true" />
-                  <span className="sr-only">Tài khoản</span>
+                  <span className="sr-only">{messages.appShell.account}</span>
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
@@ -386,11 +389,11 @@ export function AppShell({
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onSelect={() => onProfile?.()}>
                   <User aria-hidden="true" />
-                  Hồ sơ
+                  {messages.appShell.profile}
                 </DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => onSignOut?.()}>
                   <LogOut aria-hidden="true" />
-                  Đăng xuất
+                  {messages.appShell.signOut}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -412,8 +415,8 @@ export function AppShell({
       <CommandDialog
         open={commandOpen}
         onOpenChange={setCommandOpen}
-        title="Bảng lệnh"
-        description="Tìm kiếm trang hoặc thực thi nhanh thao tác bằng bàn phím."
+        title={messages.appShell.commandTitle}
+        description={messages.appShell.commandDescription}
         onCloseAutoFocus={(event) => {
           event.preventDefault();
           const target = returnFocusRef.current;
@@ -423,9 +426,9 @@ export function AppShell({
           }
         }}
       >
-        <CommandInput placeholder="Nhập lệnh hoặc tìm kiếm…" />
+        <CommandInput placeholder={messages.appShell.commandPlaceholder} />
         <CommandList>
-          <CommandEmpty>Không tìm thấy lệnh phù hợp.</CommandEmpty>
+          <CommandEmpty>{messages.appShell.commandEmpty}</CommandEmpty>
           {commandGroups.map((group, groupIndex) => (
             <Fragment key={group.heading}>
               {groupIndex > 0 && <CommandSeparator />}

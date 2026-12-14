@@ -9,7 +9,8 @@ catalog.md                # Bảng chọn system và pattern cho từng bài to�
 CHANGELOG.md              # Nhật ký thay đổi theo chuẩn Keep a Changelog
 core/
   RULES.md                # Quy tắc giao diện dùng chung (mã DS-CORE-xx)
-  lib/                    # Hàm tiện ích dùng chung (cn, chuẩn hóa tiếng Việt, phân trang)
+  i18n/                   # Từ điển chuỗi UI (vi, en) và module locale.ts do installer sinh
+  lib/                    # Hàm tiện ích dùng chung (cn, chuẩn hóa tiếng Việt, phân trang, định dạng)
   tokens/
     contract.md           # Hợp đồng semantic token bắt buộc cho mọi system
     theme.css             # Ánh xạ token --ds-* sang theme của Tailwind CSS v4
@@ -60,10 +61,10 @@ npm run test:e2e          # Chạy kiểm thử e2e + axe-core trên desktop và
 Chọn system và pattern trong `catalog.md`, sau đó chạy lệnh cài từ repo này:
 
 ```bash
-node scripts/install-ds.mjs <system> <thư-mục-product> [--patterns a,b]
+node scripts/install-ds.mjs <system> <thư-mục-product> [--patterns a,b] [--locale en|vi]
 ```
 
-Script sao chép tokens, `core/ui`, pattern đã chọn, tài liệu quy tắc và `check-ds.mjs` vào `<product>/src/design-system/`, ghi manifest `design-system.json` rồi in lệnh `npm install` cùng 3 bước tích hợp. Xem chi tiết quy trình cài đặt, cập nhật, xử lý xung đột và tích hợp vào quy trình agent tại `docs/agent-guide.md`.
+Mặc định `--locale vi`; product có nội dung tiếng Anh chọn `--locale en`. Script sao chép tokens, `core/ui`, `core/i18n`, pattern đã chọn, tài liệu quy tắc và `check-ds.mjs` vào `<product>/src/design-system/`, ghi manifest `design-system.json` rồi in lệnh `npm install` cùng 3 bước tích hợp. Xem chi tiết quy trình cài đặt, cập nhật, xử lý xung đột và tích hợp vào quy trình agent tại `docs/agent-guide.md`.
 
 ## Phát hành
 

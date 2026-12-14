@@ -7,7 +7,7 @@
 
 ## Props
 
-- `DialogContent`: `size?: 'sm' | 'md' | 'lg'` (mặc định `'md'`), `showCloseButton?: boolean` (mặc định `true`), `closeLabel?: string` (mặc định `'Đóng'`).
+- `DialogContent`: `size?: 'sm' | 'md' | 'lg'` (mặc định `'md'`), `showCloseButton?: boolean` (mặc định `true`), `closeLabel?: string` (mặc định theo locale đã cài).
 - `AlertDialogContent`: `size?: 'sm' | 'md' | 'lg'` (mặc định `'sm'`).
 - `AlertDialogAction`: nhận `variant` và `size` của `Button` (mặc định `variant="danger"`).
 - `AlertDialogCancel`: nhận `variant` và `size` của `Button` (mặc định `variant="outline"`).
@@ -17,7 +17,7 @@
 - Khóa focus bên trong khi mở; phím `Esc` đóng hộp thoại và trả focus về nút mở (`DS-CORE-32`).
 - Luôn có `DialogTitle` / `AlertDialogTitle` và `DialogDescription` (hoặc đặt `aria-describedby={undefined}`).
 - `AlertDialog` tự động đặt focus ban đầu vào nút `AlertDialogCancel` ("Hủy") để tránh xác nhận nhầm (`DS-CORE-62`).
-- Nút "Đóng" hiển thị ở góc trên phải nhưng đứng cuối thứ tự Tab theo chủ ý, để focus ban đầu rơi vào trường đầu tiên thay vì nút đóng.
+- Nút đóng (nhãn mặc định theo locale đã cài) hiển thị ở góc trên phải nhưng đứng cuối thứ tự Tab theo chủ ý, để focus ban đầu rơi vào trường đầu tiên thay vì nút đóng.
 - Trên màn hình 390px, hộp thoại cách hai mép bằng `inset-x-4`, không gây cuộn ngang.
 
 ## Không nên

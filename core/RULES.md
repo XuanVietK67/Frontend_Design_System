@@ -40,12 +40,12 @@ Mọi giao diện, component và pattern trong repo và các sản phẩm dùng 
 - **DS-CORE-40** Không xuất hiện cuộn ngang ở mức trang tại chiều rộng 390px; bảng rộng phải cuộn bên trong khung chứa của nó. Kiểm bằng: e2e.
 - **DS-CORE-41** Bố cục hoạt động ổn định từ 390px đến 1440px; không có thông tin hoặc hành động chỉ hiện khi hover. Kiểm bằng: review.
 
-## Nội dung tiếng Việt
+## Nội dung và ngôn ngữ
 
-- **DS-CORE-50** Toàn bộ chữ trên UI bằng tiếng Việt, viết hoa đầu câu (không dùng Title Case), thuật ngữ thống nhất; nút hành động bắt đầu bằng động từ (ví dụ: "Lưu thay đổi", "Xóa khách hàng"). Kiểm bằng: review.
-- **DS-CORE-51** Font chữ phải đủ glyph tiếng Việt (nạp subset `vietnamese`) và khai báo `<html lang="vi">`. Kiểm bằng: e2e, review.
+- **DS-CORE-50** Toàn bộ chữ trên UI theo locale đã cài của product (`vi` hoặc `en`), viết hoa đầu câu (không dùng Title Case), thuật ngữ thống nhất; nút hành động bắt đầu bằng động từ (ví dụ: "Lưu thay đổi" / "Save changes"). Kiểm bằng: review.
+- **DS-CORE-51** Khai báo `<html lang>` khớp với locale đã cài (`locale` từ `src/design-system/core/i18n/locale.ts`); font chữ phải đủ glyph cho locale đó (Inter hỗ trợ cả hai). Kiểm bằng: e2e, review.
 - **DS-CORE-52** Chịu được nhãn dài (≥ 40 ký tự): không khóa cứng chiều rộng nút hay nhãn; cho chữ xuống dòng hoặc cắt gọn kèm cách xem đầy đủ. Kiểm bằng: review.
-- **DS-CORE-53** Số, tiền tệ và ngày tháng định dạng theo chuẩn `vi-VN` bằng `Intl` (ví dụ: `1.234.567 ₫`, `14/12/2026`). Kiểm bằng: review.
+- **DS-CORE-53** Số, tiền tệ và ngày tháng định dạng bằng `Intl` theo locale đã cài (`vi-VN` hoặc `en-US`) qua `core/lib/format.ts`; riêng `formatVnd` luôn giữ `vi-VN`. Kiểm bằng: review.
 
 ## Hành động nguy hiểm
 

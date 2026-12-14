@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { formatDate, formatDateTime, formatNumber, formatPercent, formatVnd } from './format';
 
 // Intl có thể dùng NBSP (160), NNBSP (8239) và dấu trừ U+2212 (8722); chuẩn hóa trước khi so.
@@ -53,5 +53,44 @@ describe('formatDate', () => {
 describe('formatDateTime', () => {
   it('dd/MM/yyyy HH:mm, 24 giờ', () => {
     expect(n(formatDateTime(new Date(2026, 11, 14, 9, 5)))).toBe('14/12/2026 09:05');
+  });
+});
+
+describe('format theo locale en-US', () => {
+  const loadEn = async () => {
+    vi.resetModules();
+    vi.doMock('@core/i18n/locale', () => ({ locale: 'en', intlLocale: 'en-US', messages: {} }));
+    return import('./format');
+  };
+
+  afterEach(() => {
+    vi.doUnmock('@core/i18n/locale');
+    vi.resetModules();
+  });
+
+  it('formatNumber nhóm nghìn bằng dấu phẩy', async () => {
+    const f = await loadEn();
+    expect(n(f.formatNumber(1234))).toBe('1,234');
+  });
+
+  it('formatPercent dấu chấm thập phân, signed thêm +', async () => {
+    const f = await loadEn();
+    expect(n(f.formatPercent(0.125))).toBe('12.5%');
+    expect(n(f.formatPercent(0.125, { signed: true }))).toBe('+12.5%');
+  });
+
+  it('formatDate MM/dd/yyyy', async () => {
+    const f = await loadEn();
+    expect(n(f.formatDate('2026-12-14'))).toBe('12/14/2026');
+  });
+
+  it('formatDateTime MM/dd/yyyy HH:mm, 24 giờ', async () => {
+    const f = await loadEn();
+    expect(n(f.formatDateTime(new Date(2026, 11, 14, 9, 5)))).toBe('12/14/2026 09:05');
+  });
+
+  it('formatVnd giữ vi-VN', async () => {
+    const f = await loadEn();
+    expect(n(f.formatVnd(1234567))).toBe('1.234.567 ₫');
   });
 });

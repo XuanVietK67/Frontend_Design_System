@@ -3,6 +3,7 @@
 import type { ComponentProps } from 'react';
 import { Command as CommandPrimitive, useCommandState } from 'cmdk';
 import { Search } from 'lucide-react';
+import { messages } from '@core/i18n/locale';
 import { cn } from '@core/lib/utils';
 import { viFilter } from '@core/lib/vi';
 import {
@@ -17,7 +18,7 @@ export type CommandProps = ComponentProps<typeof CommandPrimitive>;
 export function Command({
   className,
   filter = viFilter,
-  label = 'Bảng lệnh',
+  label = messages.command.label,
   ...props
 }: CommandProps) {
   return (
@@ -42,8 +43,8 @@ export interface CommandDialogProps extends ComponentProps<typeof Dialog> {
 }
 
 export function CommandDialog({
-  title = 'Bảng lệnh',
-  description = 'Tìm kiếm và thực thi nhanh lệnh bằng bàn phím.',
+  title = messages.command.title,
+  description = messages.command.description,
   className,
   showCloseButton = true,
   onCloseAutoFocus,
@@ -101,7 +102,7 @@ export type CommandListProps = ComponentProps<typeof CommandPrimitive.List>;
 
 export function CommandList({
   className,
-  label = 'Danh sách lệnh',
+  label = messages.command.listLabel,
   ...props
 }: CommandListProps) {
   return (
