@@ -1,0 +1,13 @@
+/* Fixture ok: mã màu trong tokens.css được phép. Mọi cặp đạt ngưỡng. */
+:root {
+  --ds-surface: oklch(1 0 0); /* trắng: #ffffff */
+  --ds-text: #1a1a1a; /* 17.40 trên surface */
+  --ds-border-strong: #757575; /* 4.61 trên surface */
+  --ds-spacing: 0.25rem;
+}
+
+.dark {
+  --ds-surface: #101010;
+  --ds-text: oklch(0.95 0 0); /* rất sáng trên nền tối */
+  --ds-border-strong: #8a8a8a; /* 5.51 trên surface */
+}

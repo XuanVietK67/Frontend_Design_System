@@ -1,0 +1,9 @@
+.a {
+  color: #123456;
+}
+.b {
+  background: rgba(0, 0, 0, 0.5);
+}
+.c {
+  color: var(--ds-text);
+}

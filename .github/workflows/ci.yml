@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Cài đặt phụ thuộc
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Kiểm tra quy tắc design system
+        run: npm run check-ds
+
+      - name: Chạy unit test
+        run: npm test
+
+      - name: Build playground
+        run: npm run build
+
+      - name: Cài đặt Chromium cho Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Chạy e2e và kiểm tra accessibility
+        run: npm run test:e2e
+
+      - name: Tải lên ảnh chụp và báo cáo Playwright
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-artifacts
+          path: |
+            e2e/screenshots
+            playwright-report
+          if-no-files-found: ignore

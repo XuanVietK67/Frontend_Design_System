@@ -1,0 +1,16 @@
+/* Tỉ lệ WCAG đo sẵn:
+   light: --ds-border-strong #a6a6a6 / --ds-surface #ffffff = 2.43 (~2.5, cặp 3 → LỖI)
+          --ds-text #1a1a1a / surface = 17.40 (đạt 4.5)
+   dark:  mọi cặp đạt */
+:root {
+  --ds-surface: #ffffff;
+  --ds-text: #1a1a1a;
+  --ds-border-strong: #a6a6a6;
+  --ds-spacing: 0.25rem;
+}
+
+.dark {
+  --ds-surface: #101010;
+  --ds-text: #f2f2f2;
+  --ds-border-strong: #8a8a8a;
+}
