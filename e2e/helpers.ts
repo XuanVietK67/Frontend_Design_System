@@ -65,13 +65,36 @@ export function listPlaygroundPages(system: string): string[] {
 export async function checkPlaygroundPage(
   page: Page,
   testInfo: TestInfo,
-  { system, theme, density, pageId }: { system: string; theme: Theme; density: Density; pageId: string },
+  {
+    system,
+    theme,
+    density,
+    pageId,
+    extra,
+    shot,
+  }: {
+    system: string;
+    theme: Theme;
+    density: Density;
+    pageId: string;
+    /** Tham số URL thêm vào, ví dụ `{ state: 'loading' }`. */
+    extra?: Record<string, string>;
+    /** Tên ảnh (mặc định = `pageId`). */
+    shot?: string;
+  },
 ): Promise<void> {
-  const params = new URLSearchParams({ system, theme, density, page: pageId });
+  const params = new URLSearchParams({ system, theme, density, page: pageId, ...extra });
   await page.goto(`/?${params.toString()}`);
   await page.waitForSelector('html[data-ds-ready="true"]');
   await page.evaluate(() => document.fonts.ready);
   await expect(page.locator('h1').first()).toBeVisible();
+
+  // Recharts vẽ sau khi đo khung: chờ mọi bề mặt biểu đồ có chiều rộng trước khi chạy axe.
+  await page.waitForFunction(() =>
+    Array.from(document.querySelectorAll('.recharts-surface')).every(
+      (el) => el.getBoundingClientRect().width > 0,
+    ),
+  );
 
   // DS-CORE-30: axe 0 vi phạm.
   const results = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
@@ -89,6 +112,6 @@ export async function checkPlaygroundPage(
   }));
   expect(width.scroll, `cuộn ngang: ${system} ${theme} ${density} ${pageId}`).toBeLessThanOrEqual(width.inner);
 
-  const file = screenshotPath(testInfo, system, theme, density, pageId);
+  const file = screenshotPath(testInfo, system, theme, density, shot ?? pageId);
   await page.screenshot({ path: file, fullPage: true, animations: 'disabled' });
 }

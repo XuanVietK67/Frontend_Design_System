@@ -36,6 +36,7 @@ export interface CommandDialogProps extends ComponentProps<typeof Dialog> {
   description?: string;
   className?: string;
   showCloseButton?: boolean;
+  onCloseAutoFocus?: ComponentProps<typeof DialogContent>['onCloseAutoFocus'];
 }
 
 export function CommandDialog({
@@ -43,6 +44,7 @@ export function CommandDialog({
   description = 'Tìm kiếm và thực thi nhanh lệnh bằng bàn phím.',
   className,
   showCloseButton = true,
+  onCloseAutoFocus,
   children,
   ...props
 }: CommandDialogProps) {
@@ -51,6 +53,7 @@ export function CommandDialog({
       <DialogContent
         size="md"
         showCloseButton={showCloseButton}
+        onCloseAutoFocus={onCloseAutoFocus}
         className={cn('gap-0 overflow-hidden p-0', className)}
       >
         <DialogTitle className="sr-only">{title}</DialogTitle>

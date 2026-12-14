@@ -104,6 +104,20 @@ test('page id lạ: h1 "Không tìm thấy trang" và link "Về trang Token"', 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Token');
 });
 
+test('workspace: vào trang pattern thì nav "Danh sách trang" biến mất; Back đưa nó trở lại', async ({ page }) => {
+  await open(page, '?system=workspace');
+  const nav = page.getByRole('navigation', { name: 'Danh sách trang' });
+  await expect(nav).toBeVisible();
+
+  await nav.getByRole('link', { name: 'Khách hàng' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Khách hàng' })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Danh sách trang' })).toHaveCount(0);
+
+  await page.goBack();
+  await page.waitForSelector('html[data-ds-ready="true"]');
+  await expect(page.getByRole('navigation', { name: 'Danh sách trang' })).toBeVisible();
+});
+
 test('system lạ: quay về system mặc định (đầu tiên theo tên)', async ({ page }) => {
   await open(page, '?system=khong-ton-tai');
   await expect(page.getByLabel('Hệ thống')).toHaveValue(listSystems()[0]);

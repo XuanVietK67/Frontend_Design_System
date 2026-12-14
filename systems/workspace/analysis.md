@@ -75,3 +75,18 @@
   - Vercel Dashboard: đơn sắc đen tuyệt đối làm nút chính.
   - Thay bằng xanh mòng két trầm (`hue 198°` / `196°`), không trùng nhận diện của bất kỳ sản phẩm nào trên.
 - **Logo, icon và thuật ngữ riêng:** Không dùng logo, icon vẽ riêng hay tên tính năng thương hiệu; mọi văn bản giao diện chuẩn hóa bằng tiếng Việt trung tính theo `core/RULES.md`.
+
+## 4. Pattern
+
+- **App shell (`app-shell`) — cảm hứng Linear:**
+  - *Lấy:* thanh bên mảnh thu gọn được thành cột icon, header gọn chứa breadcrumb và nút mở bảng lệnh `Ctrl`/`⌘`+`K`, luồng điều hướng ưu tiên bàn phím.
+  - *Bỏ:* khung khóa cứng chiều cao viewport (`overflow-hidden`) gây cắt trang; thay bằng cuộn tự nhiên theo document kết hợp thanh bên và header `sticky`, mobile mở bằng `Sheet`.
+- **Record (`record`) — cảm hứng Attio:**
+  - *Lấy:* bảng dữ liệu nhiều cột sắc nét, chọn hàng loạt kèm thanh hành động nổi bật, sửa nhanh tại chỗ trong ô và ngăn xem nhanh bên phải (`Sheet`) trước khi vào trang chi tiết.
+  - *Bỏ:* chỉnh sửa đa loại trường phức tạp ngay trong ô và biểu tượng chỉ hiện khi hover; chỉ giữ sửa tại chỗ cho một cột có kiểm tra hợp lệ rõ ràng và luôn hiển thị gợi ý thao tác.
+- **Task (`task`) — cảm hứng Linear:**
+  - *Lấy:* chuyển nhanh giữa danh sách nhóm gọn và bảng kanban theo trạng thái, lọc đa điều kiện bằng chip, trang chi tiết hai cột tách mô tả/trao đổi khỏi bảng thuộc tính.
+  - *Bỏ:* kéo thả là con đường duy nhất trên bảng kanban; thay bằng menu đổi trạng thái trực tiếp trên thẻ kèm `toast` "Hoàn tác" để thao tác trọn vẹn bằng bàn phím và cảm ứng.
+- **Transaction (`transaction`) — cảm hứng Mercury, Stripe Dashboard, Shopify Admin:**
+  - *Lấy:* dải chỉ số tổng quan theo kỳ kèm biến động phần trăm, biểu đồ xu hướng đơn sắc tiết chế kết hợp bảng đơn hàng gần đây và trang chi tiết có bảng sản phẩm, lịch sử trạng thái và ghi chú nội bộ.
+  - *Bỏ:* biểu đồ đa chuỗi màu sắc sặc sỡ hoặc thông tin chỉ xem được khi hover; giữ một chuỗi doanh thu dùng trực tiếp token `--ds-*`, kèm tóm tắt bằng chữ và bảng số liệu mở được.
