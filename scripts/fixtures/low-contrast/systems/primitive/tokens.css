@@ -1,0 +1,19 @@
+/* Giá trị qua var(--primitive) phải giải đúng:
+   light: --ds-text → var(--primitive-gray) = #b8b8b8 / #ffffff = 1.98 → LỖI (đúng 1 lỗi)
+          --ds-border-strong → var(--step-a) → var(--step-b) = #909090 / surface = ~3.19 → đạt
+   dark:  mọi cặp đạt */
+:root {
+  --primitive-gray: #b8b8b8;
+  --step-b: #909090;
+  --step-a: var(--step-b);
+  --ds-surface: #ffffff;
+  --ds-text: var(--primitive-gray);
+  --ds-border-strong: var(--step-a);
+  --ds-spacing: 0.25rem;
+}
+
+.dark {
+  --ds-surface: #101010;
+  --ds-text: #f2f2f2;
+  --ds-border-strong: #8a8a8a;
+}

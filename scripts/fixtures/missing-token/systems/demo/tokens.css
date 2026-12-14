@@ -1,0 +1,12 @@
+/* Fixture missing-token: light thiếu --ds-text; dark thiếu --ds-border-strong (token "có").
+   --ds-spacing là token "không": không định nghĩa lại ở dark vẫn đúng. */
+:root {
+  --ds-surface: #ffffff;
+  --ds-border-strong: #757575;
+  --ds-spacing: 0.25rem;
+}
+
+.dark {
+  --ds-surface: #101010;
+  --ds-text: #f2f2f2;
+}

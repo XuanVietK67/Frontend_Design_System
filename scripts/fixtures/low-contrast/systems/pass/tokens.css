@@ -1,0 +1,16 @@
+/* Sát ngưỡng nhưng ĐẠT, không lỗi nào:
+   light: --ds-border-strong #909090 / --ds-surface #ffffff = ~3.19 (~3.2, cặp 3 đạt)
+          --ds-text #757575 / surface = 4.61 (~4.6, cặp 4.5 đạt)
+   dark:  mọi cặp đạt */
+:root {
+  --ds-surface: #ffffff;
+  --ds-text: #757575;
+  --ds-border-strong: #909090;
+  --ds-spacing: 0.25rem;
+}
+
+.dark {
+  --ds-surface: #101010;
+  --ds-text: #f2f2f2;
+  --ds-border-strong: #8a8a8a;
+}

@@ -1,0 +1,15 @@
+/* Màu trong suốt trong cặp → LỖI DS-CORE-04, dù màu pha lên nền trắng có thể đủ tương phản.
+   light: --ds-text rgb(26 26 26 / 0.5) có alpha 0.5 → LỖI
+   dark:  mọi cặp đạt */
+:root {
+  --ds-surface: #ffffff;
+  --ds-text: rgb(26 26 26 / 0.5);
+  --ds-border-strong: #757575;
+  --ds-spacing: 0.25rem;
+}
+
+.dark {
+  --ds-surface: #101010;
+  --ds-text: #f2f2f2;
+  --ds-border-strong: #8a8a8a;
+}

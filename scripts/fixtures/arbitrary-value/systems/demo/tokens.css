@@ -1,0 +1,12 @@
+:root {
+  --ds-surface: #ffffff;
+  --ds-text: #1a1a1a;
+  --ds-border-strong: #757575;
+  --ds-spacing: 0.25rem;
+}
+
+.dark {
+  --ds-surface: #101010;
+  --ds-text: #f2f2f2;
+  --ds-border-strong: #8a8a8a;
+}
