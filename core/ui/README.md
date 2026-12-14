@@ -10,6 +10,8 @@ Thư mục này chứa bộ component UI dùng chung cho mọi design system tro
 - Gộp class bằng `cn` từ `@core/lib/utils` (đã cấu hình `extendTailwindMerge` cho `text-table` và các spacing token mật độ).
 - Mọi trường nhập liệu trong form và demo bọc bằng `Field` (`@core/ui/field/field`) để tự nối `<label htmlFor>`, `required`, `aria-invalid` và `aria-describedby`.
 - Các export không phải component (biến thể `cva`, hook, hàm tiện ích) đặt trong file `.ts` riêng để thỏa `react-refresh/only-export-components`.
+- **Tương thích Server Components (`'use client'`):** đặt `'use client'` ở dòng đầu file `.ts`/`.tsx` không-demo, không-test khi file gọi React hook, dùng `createContext`, import `radix-ui`/`sonner`/`cmdk`/`recharts`, có handler JSX nội tuyến, hoặc re-export từ file client. Các file chỉ định nghĩa biến thể `cva`/kiểu hoặc component trình bày thuần (ví dụ `tabs-variants.ts`, `button-variants.ts`) không đặt directive để Server Component gọi trực tiếp.
+- **Toast phía client:** `core/ui/toast/toast.ts` import `sonner` nên có `'use client'`; chỉ gọi `toast()` trong Client Component hoặc event handler phía trình duyệt (không gọi ở Server Component; `<Toaster />` có thể đặt trong layout).
 
 ## Quy ước thư mục và trang demo
 

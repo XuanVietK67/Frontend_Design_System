@@ -6,7 +6,7 @@ import { parseContract } from './contract.mjs';
 
 const CODE_ROOTS = ['core', 'systems', 'playground'];
 const CODE_EXTENSIONS = new Set(['.ts', '.tsx', '.js', '.jsx', '.mjs', '.css', '.html']);
-const IGNORED_DIRS = new Set(['node_modules', 'dist']);
+const IGNORED_DIRS = new Set(['node_modules', 'dist', '.next']);
 
 const HEX_COLOR_RE =
   /(?<![\w&])(?<!href=["'])#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})(?![\w-])/g;
@@ -333,12 +333,70 @@ function checkSystemTokens(systemFile, contract) {
   return findings;
 }
 
-function runCheckDs(root = process.cwd()) {
+function isInsideDir(filePath, dirPath) {
+  const rel = path.relative(dirPath, filePath);
+  return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
+}
+
+function collectScanFiles(scanDirs, absRoot, cwd) {
+  const results = [];
+  const seen = new Set();
+
+  function walk(dir) {
+    if (!fs.existsSync(dir)) return;
+    const absDir = path.resolve(dir);
+    if (isInsideDir(absDir, absRoot)) return;
+    const entries = fs.readdirSync(absDir, { withFileTypes: true });
+    for (const entry of entries) {
+      if (IGNORED_DIRS.has(entry.name)) continue;
+      const full = path.resolve(absDir, entry.name);
+      if (isInsideDir(full, absRoot)) continue;
+      if (entry.isDirectory()) {
+        walk(full);
+      } else if (entry.isFile()) {
+        if (seen.has(full)) continue;
+        const ext = path.extname(entry.name).toLowerCase();
+        if (!CODE_EXTENSIONS.has(ext)) continue;
+        if (isTestFile(entry.name)) continue;
+        seen.add(full);
+        const rel = toPosix(path.relative(cwd, full));
+        results.push({ full, rel });
+      }
+    }
+  }
+
+  for (const dir of scanDirs) {
+    const absDir = path.resolve(cwd, dir);
+    if (!fs.existsSync(absDir)) continue;
+    const stat = fs.statSync(absDir);
+    if (stat.isDirectory()) {
+      walk(absDir);
+    } else if (stat.isFile()) {
+      if (isInsideDir(absDir, absRoot) || seen.has(absDir)) continue;
+      const ext = path.extname(absDir).toLowerCase();
+      if (!CODE_EXTENSIONS.has(ext) || isTestFile(path.basename(absDir))) continue;
+      seen.add(absDir);
+      results.push({ full: absDir, rel: toPosix(path.relative(cwd, absDir)) });
+    }
+  }
+
+  results.sort((a, b) => a.rel.localeCompare(b.rel));
+  return results;
+}
+
+function runCheckDs(root = process.cwd(), options = {}) {
   const absRoot = path.resolve(root);
+  const cwd = options.cwd ? path.resolve(options.cwd) : process.cwd();
+  const scanDirs = options.scanDirs ?? [];
   const findings = [];
 
   const codeFiles = collectCodeFiles(absRoot);
   for (const file of codeFiles) {
+    findings.push(...scanCodeFile(file.full, file.rel));
+  }
+
+  const extraFiles = scanDirs.length > 0 ? collectScanFiles(scanDirs, absRoot, cwd) : [];
+  for (const file of extraFiles) {
     findings.push(...scanCodeFile(file.full, file.rel));
   }
 
@@ -354,7 +412,7 @@ function runCheckDs(root = process.cwd()) {
 
   return {
     findings,
-    scannedFiles: codeFiles.length,
+    scannedFiles: codeFiles.length + extraFiles.length,
     systemCount: systemFiles.length,
   };
 }
@@ -362,18 +420,73 @@ function runCheckDs(root = process.cwd()) {
 /**
  * Kiểm tra tuân thủ DS-CORE-01..04 cho thư mục gốc dự án.
  * @param {string} [root=process.cwd()]
+ * @param {{ scanDirs?: string[]; cwd?: string }} [options]
  * @returns {{ rule: 'DS-CORE-01'|'DS-CORE-02'|'DS-CORE-03'|'DS-CORE-04'; file: string; line?: number; message: string }[]}
  */
-export function checkDs(root = process.cwd()) {
-  return runCheckDs(root).findings;
+export function checkDs(root = process.cwd(), options = {}) {
+  return runCheckDs(root, options).findings;
+}
+
+function parseCliArgs(argv) {
+  const scanDirs = [];
+  let rootArg = null;
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i];
+    if (arg === '--scan') {
+      const dir = argv[i + 1];
+      if (!dir) {
+        throw new Error('Thiếu đường dẫn thư mục sau --scan');
+      }
+      scanDirs.push(dir);
+      i += 1;
+    } else if (arg.startsWith('--scan=')) {
+      const dir = arg.slice('--scan='.length);
+      if (!dir) {
+        throw new Error('Thiếu đường dẫn thư mục sau --scan=');
+      }
+      scanDirs.push(dir);
+    } else if (arg.startsWith('-')) {
+      throw new Error(`Cờ không hợp lệ: ${arg}`);
+    } else if (rootArg === null) {
+      rootArg = arg;
+    }
+  }
+  return { rootArg, scanDirs };
 }
 
 const isMain =
   process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 
 if (isMain) {
-  const targetRoot = process.argv[2] ? path.resolve(process.argv[2]) : process.cwd();
-  const { findings, scannedFiles, systemCount } = runCheckDs(targetRoot);
+  let parsed;
+  try {
+    parsed = parseCliArgs(process.argv.slice(2));
+  } catch (err) {
+    console.error(err instanceof Error ? err.message : String(err));
+    process.exit(2);
+  }
+
+  const scriptDir = path.dirname(fileURLToPath(import.meta.url));
+  const installedRoot = path.resolve(scriptDir, '..');
+  const isInstalledMode = fs.existsSync(path.join(installedRoot, 'design-system.json'));
+
+  let targetRoot;
+  const scanDirs = [...parsed.scanDirs];
+  if (parsed.rootArg) {
+    targetRoot = path.resolve(parsed.rootArg);
+  } else if (isInstalledMode) {
+    targetRoot = installedRoot;
+    if (scanDirs.length === 0) {
+      scanDirs.push(path.dirname(installedRoot));
+    }
+  } else {
+    targetRoot = process.cwd();
+  }
+
+  const { findings, scannedFiles, systemCount } = runCheckDs(targetRoot, {
+    scanDirs,
+    cwd: process.cwd(),
+  });
 
   if (findings.length > 0) {
     for (const f of findings) {

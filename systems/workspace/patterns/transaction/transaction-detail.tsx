@@ -1,3 +1,5 @@
+'use client';
+
 import { useMemo, useRef, useState, type FormEvent } from 'react';
 import { Printer, RotateCcw } from 'lucide-react';
 import { formatDateTime, formatNumber, formatVnd } from '@core/lib/format';

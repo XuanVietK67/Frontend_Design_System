@@ -1,24 +1,44 @@
 # Danh mục hệ thống thiết kế (Catalog)
 
-Bảng này giúp agent lập kế hoạch chọn đúng **một** design system và các pattern phù hợp cho từng kho sản phẩm. Thư mục mẫu `systems/_template/` chỉ dùng để khởi tạo system mới và kiểm thử nền tảng nên không liệt kê tại đây.
+Dành cho agent lập kế hoạch chọn đúng **một** design system và các pattern đi kèm cho từng product repo. Thư mục mẫu `systems/_template/` chỉ dùng để tạo system mới, không cài cho product.
+
+## Ba câu hỏi chọn
+
+1. **Người dùng là khách hàng cuối hay người vận hành?**
+   - **Người vận hành nội bộ** (admin, CRM, vận hành, tài chính, công cụ dev) → xét `workspace`.
+   - **Khách hàng cuối** (ứng dụng tiêu dùng, đặt lịch khách lẻ, trang marketing) → chưa có system hợp: dừng và hỏi người dùng (system `friendly` sẽ thêm sau #6).
+   - **Product có cả phía khách hàng cuối và phía vận hành:** đánh giá từng phía riêng — phía vận hành dùng `workspace`, phía khách hàng cuối dừng và hỏi người dùng.
+2. **Product có ảnh / illustration riêng không?**
+   - **Không** (chủ yếu là bảng, biểu mẫu, số liệu, icon) → hợp với `workspace`.
+   - **Có và lấy ảnh / illustration làm chủ đạo** → chưa có system hợp: dừng và hỏi người dùng (đợi `friendly` sau #6).
+3. **Đơn vị làm việc chính là gì?**
+   - Đối chiếu với cột **Đơn vị làm việc** ở bảng **Pattern dùng kèm** để chọn các mã pattern cần cài (có thể chọn nhiều, hoặc không chọn pattern nào nếu chỉ cần `core/ui`).
+   - **Khi nào chọn `app-shell`:** mọi product `workspace` có nhiều màn hình đều cần khung quản trị (`app-shell`); chỉ bỏ qua khi chỉ là một màn hình đơn lẻ được nhúng.
 
 ## Hệ thống thiết kế (Systems)
 
-| Mã system | Phù hợp với | Tông và mật độ | Đặc tả | Trạng thái |
-|---|---|---|---|---|
-| `workspace` | Admin, CRM, vận hành, tài chính, công cụ lập trình viên | Trung tính, một màu nhấn; compact mặc định + comfortable | `systems/workspace/DESIGN.md` | Có component core và 4 pattern |
+| Mã | Hợp với | Không dùng khi | Mật độ | Cần asset | Đặc tả |
+|---|---|---|---|---|---|
+| `workspace` | Người vận hành nội bộ (admin, CRM, vận hành, tài chính, công cụ dev). Có component core và 4 pattern | Khách hàng cuối, trang marketing, product lấy ảnh làm chủ đạo | `compact` mặc định + `comfortable` | Không cần asset riêng (icon `lucide-react`, font Inter tự host) | `systems/workspace/DESIGN.md` |
 
 ## Pattern dùng kèm
 
-| Mã pattern | Thuộc system | Tình huống sử dụng | Trang demo |
+| Đơn vị làm việc | Mã pattern | System | Trang demo |
 |---|---|---|---|
-| `app-shell` | `workspace` | Khung ứng dụng quản trị: thanh bên thu gọn, header, breadcrumb, bảng lệnh `Ctrl`/`⌘`+`K` | `patterns/app-shell` |
-| `record` | `workspace` | Khách hàng, công ty, hồ sơ: bảng nhiều cột, sắp xếp, chọn nhiều, sửa tại chỗ, xem nhanh | `patterns/record-list`, `patterns/record-detail` |
-| `task` | `workspace` | Công việc, đầu việc: danh sách nhóm, bảng kanban, bộ lọc, sắp xếp và bình luận | `patterns/task-list`, `patterns/task-detail` |
-| `transaction` | `workspace` | Đơn hàng, giao dịch, hóa đơn: chỉ số tổng quan, biểu đồ doanh thu, lịch sử trạng thái | `patterns/transaction-overview`, `patterns/transaction-detail` |
+| Khung ứng dụng quản trị (thanh bên, header, bảng lệnh) | `app-shell` | `workspace` | `patterns/app-shell` |
+| Bản ghi có hồ sơ (khách hàng, công ty, nhà cung cấp) | `record` | `workspace` | `patterns/record-list`, `patterns/record-detail` |
+| Việc có người phụ trách, hạn, trạng thái (công việc, ticket, lịch hẹn nội bộ) | `task` | `workspace` | `patterns/task-list`, `patterns/task-detail` |
+| Khoản tiền có trạng thái (đơn hàng, hóa đơn, đề nghị chi) | `transaction` | `workspace` | `patterns/transaction-overview`, `patterns/transaction-detail` |
 
-## Cách chọn
+## Mã quy tắc DS
 
-1. Đọc nhu cầu sản phẩm và chọn đúng một system trong bảng **Hệ thống thiết kế** dựa trên nhóm bài toán và mật độ thông tin.
-2. Mở `systems/<id>/DESIGN.md` và `core/RULES.md` để nắm quy tắc chung (`DS-CORE-xx`) cùng quy tắc riêng của system.
-3. Chọn các pattern liên quan trong bảng **Pattern dùng kèm** và dùng lại component sẵn có từ `core/ui/`.
+- Mã `DS-CORE-xx` nằm trong `core/RULES.md`, mã `DS-WS-xx` nằm trong `systems/<id>/DESIGN.md`; mỗi quy tắc một dòng bắt đầu bằng `- **DS-…**`.
+- Liệt kê nhanh bằng `grep -n '^- \*\*DS-' <file>` thay vì đọc cả file.
+
+## Cài đặt vào product
+
+```bash
+node <repo-ds>/scripts/install-ds.mjs <system> <product> --patterns app-shell,record
+```
+
+Bỏ `--patterns` ở lần đầu nếu chỉ cần `core/ui` và tokens. Xem quy trình đầy đủ cho từng bước tại `docs/agent-guide.md`.

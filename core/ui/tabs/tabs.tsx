@@ -1,14 +1,17 @@
-import { useContext, type ComponentProps } from 'react';
+'use client';
+
+import { createContext, useContext, type ComponentProps } from 'react';
 import { Tabs as TabsPrimitive } from 'radix-ui';
 import { cn } from '@core/lib/utils';
 import {
-  TabsVariantContext,
   tabsListVariants,
   tabsTriggerVariants,
   type TabsListVariantProps,
   type TabsTriggerVariantProps,
   type TabsVariant,
 } from './tabs-variants';
+
+const TabsVariantContext = createContext<TabsVariant>('line');
 
 export type TabsProps = ComponentProps<typeof TabsPrimitive.Root>;
 

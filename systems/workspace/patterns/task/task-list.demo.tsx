@@ -22,7 +22,7 @@ import {
 import { toast } from '@core/ui/toast/toast';
 import { DemoShell } from '../app-shell/demo-shell';
 import { DEMO_RETRY_MS, demoHref, demoStatus, type DemoStatus } from '../demo';
-import { SAMPLE_TASKS } from './data';
+import { SAMPLE_TASKS } from './demo-data';
 import { TaskList } from './task-list';
 import {
   PRIORITY_LABEL,

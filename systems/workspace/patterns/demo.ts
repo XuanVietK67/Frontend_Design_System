@@ -1,4 +1,6 @@
-export type DemoStatus = 'ready' | 'loading' | 'empty' | 'error' | 'forbidden';
+import type { ViewStatus } from './status';
+
+export type DemoStatus = ViewStatus;
 
 const VALID_STATUSES: ReadonlySet<string> = new Set<DemoStatus>([
   'ready',

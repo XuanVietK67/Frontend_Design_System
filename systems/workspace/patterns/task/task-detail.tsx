@@ -1,3 +1,5 @@
+'use client';
+
 import { useId, useRef, useState, type FormEvent } from 'react';
 import { formatDate, formatDateTime } from '@core/lib/format';
 import { Avatar } from '@core/ui/avatar/avatar';

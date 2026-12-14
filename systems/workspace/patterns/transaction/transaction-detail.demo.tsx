@@ -6,7 +6,7 @@ import {
   SAMPLE_ORDER_ITEMS,
   SAMPLE_ORDER_NOTES,
   SAMPLE_ORDER_TIMELINE,
-} from './data';
+} from './demo-data';
 import { TransactionDetail } from './transaction-detail';
 import type { Order, OrderNote, OrderStatusEvent } from './transaction-utils';
 

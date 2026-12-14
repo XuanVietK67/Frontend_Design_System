@@ -1,3 +1,5 @@
+'use client';
+
 import { useMemo, useState } from 'react';
 import { AlertCircle, Plus, ShieldAlert, ShoppingBag } from 'lucide-react';
 import {
@@ -19,7 +21,7 @@ import {
   TableHeader,
   TableRow,
 } from '@core/ui/table/table';
-import type { DemoStatus } from '../demo';
+import type { ViewStatus } from '../status';
 import { RevenueChart } from './revenue-chart';
 import {
   ORDER_STATUS_LABEL,
@@ -33,7 +35,7 @@ export interface TransactionOverviewProps {
   metrics: OverviewMetrics;
   revenueSeries: RevenuePoint[];
   orders: Order[];
-  status: DemoStatus;
+  status: ViewStatus;
   detailHref: (orderId: string) => string;
   overviewHref: string;
   onRetry?: () => void;

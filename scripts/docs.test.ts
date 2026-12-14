@@ -17,7 +17,7 @@ async function loadContract(): Promise<Contract> {
 }
 
 const RULE_CODES = [
-  '01', '02', '03', '04', '05',
+  '01', '02', '03', '04', '05', '06',
   '10', '11', '12', '13', '14',
   '20', '21', '22', '23',
   '30', '31', '32', '33', '34', '35',
@@ -288,16 +288,153 @@ describe('catalog.md', () => {
     expect(row).toContain('Có component core và 4 pattern');
   });
 
-  it('bảng "Pattern dùng kèm" có 4 mã pattern của workspace', () => {
-    const l = read('catalog.md').split('\n');
-    const start = l.findIndex((x) => /^#{1,6}\s+Pattern dùng kèm/.test(x));
-    expect(start, 'thiếu mục Pattern dùng kèm').toBeGreaterThanOrEqual(0);
+  const lineCount = (text: string) => {
+    const rows = text.split('\n');
+    return rows.at(-1) === '' ? rows.length - 1 : rows.length;
+  };
+  const tableAfter = (text: string, heading: RegExp) => {
+    const l = text.split('\n');
+    const start = l.findIndex((x) => heading.test(x));
+    expect(start, `thiếu mục ${heading}`).toBeGreaterThanOrEqual(0);
     const rest = l.slice(start + 1);
     const end = rest.findIndex((x) => /^#{1,6}\s/.test(x));
-    const rows = (end < 0 ? rest : rest.slice(0, end)).filter((x) => x.trim().startsWith('|'));
+    return (end < 0 ? rest : rest.slice(0, end)).filter((x) => x.trim().startsWith('|'));
+  };
+
+  it('không quá 80 dòng', () => {
+    expect(lineCount(read('catalog.md'))).toBeLessThanOrEqual(80);
+  });
+
+  it('có đủ 3 câu hỏi chọn đúng chữ', () => {
+    const text = read('catalog.md');
+    expect(text).toContain('Người dùng là khách hàng cuối hay người vận hành?');
+    expect(text).toContain('Product có ảnh / illustration riêng không?');
+    expect(text).toContain('Đơn vị làm việc chính là gì?');
+  });
+
+  it('bảng system có header Hợp với, Không dùng khi, Mật độ, Cần asset', () => {
+    const header = read('catalog.md')
+      .split('\n')
+      .find((x) => x.trim().startsWith('|') && x.includes('Hợp với'))!;
+    expect(header, 'thiếu header bảng system').toBeTruthy();
+    for (const col of ['Mã', 'Hợp với', 'Không dùng khi', 'Mật độ', 'Cần asset']) {
+      expect(header, col).toContain(col);
+    }
+  });
+
+  it('bảng "Pattern dùng kèm": cột Đơn vị làm việc, cột System, 4 mã pattern của workspace', () => {
+    const rows = tableAfter(read('catalog.md'), /^#{1,6}\s+Pattern dùng kèm/);
+    expect(rows[0]).toMatch(/^\|\s*Đơn vị làm việc\b/);
+    expect(rows[0]).toContain('System');
     for (const name of PATTERNS) {
       expect(rows.some((r) => r.includes(name) && r.includes('workspace')), name).toBe(true);
     }
+  });
+
+  it('nhắc install-ds và docs/agent-guide.md', () => {
+    const text = read('catalog.md');
+    expect(text).toContain('install-ds');
+    expect(text).toContain('docs/agent-guide.md');
+  });
+});
+
+describe('core/RULES.md: DS-CORE-06', () => {
+  it('có quy tắc DS-CORE-06 về src/design-system và install-ds', () => {
+    const line = read('core/RULES.md')
+      .split('\n')
+      .find((l) => /DS-CORE-06\b/.test(l))!;
+    expect(line, 'thiếu DS-CORE-06').toBeTruthy();
+    expect(line).toContain('src/design-system/');
+    expect(line).toContain('install-ds');
+  });
+});
+
+describe('docs/agent-guide.md', () => {
+  const HEADINGS = [
+    '## Plan',
+    '## Set up',
+    '## Tests',
+    '## Implement',
+    '## Review',
+    '## Cập nhật design system',
+    '## Đồng bộ artifact',
+    '## Đề xuất sửa CLAUDE.md của đội',
+  ];
+
+  it('không quá 160 dòng, đủ 8 heading', () => {
+    const rows = read('docs/agent-guide.md').split('\n');
+    expect(rows.at(-1) === '' ? rows.length - 1 : rows.length).toBeLessThanOrEqual(160);
+    for (const h of HEADINGS) expect(rows, h).toContain(h);
+  });
+
+  it('nhắc install-ds.mjs và check-ds.mjs', () => {
+    const text = read('docs/agent-guide.md');
+    expect(text).toContain('install-ds.mjs');
+    expect(text).toContain('check-ds.mjs');
+  });
+});
+
+describe('CHANGELOG.md và version', () => {
+  it('package.json version là semver, CHANGELOG có "## [<version>]"', () => {
+    const pkg = JSON.parse(read('package.json')) as { version?: string };
+    expect(pkg.version, 'thiếu version').toMatch(/^\d+\.\d+\.\d+$/);
+    expect(read('CHANGELOG.md')).toContain(`## [${pkg.version}]`);
+  });
+});
+
+describe('package.json: test:install', () => {
+  it('có script test:install chạy install-smoke.mjs', () => {
+    const pkg = JSON.parse(read('package.json')) as { scripts: Record<string, string> };
+    expect(pkg.scripts['test:install']).toBe('node scripts/install-smoke.mjs');
+  });
+});
+
+describe('import giữa file demo và file thường', () => {
+  const DEMO = /(^|[.-])demo([.-]|$)/;
+  const IMPORT = /(?:from\s+|import\s*\(\s*|import\s+)['"](\.[^'"]*)['"]/g;
+
+  function walk(dir: string): string[] {
+    return fs.readdirSync(path.join(root, dir), { withFileTypes: true }).flatMap((e) => {
+      const rel = `${dir}/${e.name}`;
+      if (e.isDirectory()) return walk(rel);
+      return /\.tsx?$/.test(e.name) ? [rel] : [];
+    });
+  }
+
+  const files = () => [
+    ...walk('core/ui'),
+    ...walk('core/lib'),
+    ...walk('systems/workspace/patterns'),
+  ];
+  const importsOf = (f: string) =>
+    [...read(f).matchAll(IMPORT)].map((m) => path.posix.normalize(path.posix.join(path.posix.dirname(f), m[1])));
+  const isDemoPath = (p: string) => p.split('/').some((seg) => DEMO.test(seg.replace(/\.(tsx?)$/, '')));
+
+  it('file không-demo không import file demo', () => {
+    const offenders: string[] = [];
+    for (const f of files()) {
+      if (isDemoPath(path.posix.basename(f)) || /\.test\./.test(f)) continue;
+      for (const target of importsOf(f)) {
+        if (isDemoPath(path.posix.basename(target))) offenders.push(`${f} → ${target}`);
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+
+  it('file không-demo không import thư mục pattern khác', () => {
+    const base = 'systems/workspace/patterns';
+    const offenders: string[] = [];
+    for (const f of walk(base)) {
+      if (isDemoPath(path.posix.basename(f)) || /\.test\./.test(f)) continue;
+      const own = f.slice(base.length + 1).split('/');
+      const ownDir = own.length > 1 ? own[0] : null;
+      for (const target of importsOf(f)) {
+        if (!target.startsWith(`${base}/`)) continue;
+        const parts = target.slice(base.length + 1).split('/');
+        if (parts.length > 1 && parts[0] !== ownDir) offenders.push(`${f} → ${target}`);
+      }
+    }
+    expect(offenders).toEqual([]);
   });
 });
 

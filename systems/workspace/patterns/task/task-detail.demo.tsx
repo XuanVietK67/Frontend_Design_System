@@ -5,7 +5,7 @@ import {
   SAMPLE_TASKS,
   SAMPLE_TASK_ACTIVITIES,
   SAMPLE_TASK_COMMENTS,
-} from './data';
+} from './demo-data';
 import { TaskDetail } from './task-detail';
 import {
   PRIORITY_LABEL,
