@@ -1,0 +1,176 @@
+/* Hệ thống thiết kế friendly — thân thiện, thoáng rộng, ưu tiên thiết bị di động (một mật độ). */
+
+:root {
+  /* Màu bề mặt (trắng ấm, độ bão hòa rất thấp) */
+  --ds-surface: oklch(0.986 0.006 80);
+  --ds-surface-raised: oklch(0.998 0.002 80);
+  --ds-surface-muted: oklch(0.952 0.01 78);
+  --ds-surface-hover: oklch(0.922 0.012 76);
+  --ds-surface-selected: oklch(0.93 0.032 312);
+  --ds-surface-inverse: oklch(0.2 0.012 65);
+
+  /* Màu chữ (gần đen ấm) */
+  --ds-text: oklch(0.19 0.012 65);
+  --ds-text-muted: oklch(0.45 0.014 68);
+  --ds-text-link: oklch(0.43 0.145 312);
+  --ds-text-inverse: oklch(0.985 0.004 80);
+
+  /* Viền, focus và overlay */
+  --ds-border: oklch(0.885 0.012 76);
+  --ds-border-strong: oklch(0.54 0.015 70);
+  --ds-focus-ring: oklch(0.45 0.15 312);
+  --ds-overlay: oklch(0.16 0.012 65 / 0.42);
+
+  /* Hành động (màu nhấn duy nhất: tím mận ấm, hue 312) */
+  --ds-action-primary: oklch(0.44 0.15 312);
+  --ds-action-primary-hover: oklch(0.38 0.145 312);
+  --ds-action-primary-text: oklch(0.99 0.003 312);
+
+  --ds-action-secondary: oklch(0.945 0.01 78);
+  --ds-action-secondary-hover: oklch(0.902 0.014 76);
+  --ds-action-secondary-text: oklch(0.2 0.012 65);
+
+  --ds-action-danger: oklch(0.49 0.185 26);
+  --ds-action-danger-hover: oklch(0.43 0.185 26);
+  --ds-action-danger-text: oklch(0.99 0.002 26);
+
+  /* Trạng thái */
+  --ds-status-success: oklch(0.41 0.125 152);
+  --ds-status-success-surface: oklch(0.955 0.03 152);
+  --ds-status-warning: oklch(0.44 0.125 68);
+  --ds-status-warning-surface: oklch(0.96 0.042 82);
+  --ds-status-danger: oklch(0.48 0.18 26);
+  --ds-status-danger-surface: oklch(0.958 0.03 26);
+  --ds-status-info: oklch(0.43 0.125 235);
+  --ds-status-info-surface: oklch(0.955 0.028 235);
+
+  /* Phân loại (pastel ấm cho ảnh thay thế và nhãn) */
+  --ds-category-1: oklch(0.48 0.145 38);
+  --ds-category-1-surface: oklch(0.948 0.036 42);
+  --ds-category-2: oklch(0.47 0.12 76);
+  --ds-category-2-surface: oklch(0.955 0.042 84);
+  --ds-category-3: oklch(0.44 0.115 148);
+  --ds-category-3-surface: oklch(0.948 0.032 148);
+  --ds-category-4: oklch(0.45 0.11 195);
+  --ds-category-4-surface: oklch(0.948 0.028 195);
+  --ds-category-5: oklch(0.47 0.135 295);
+  --ds-category-5-surface: oklch(0.948 0.032 295);
+  --ds-category-6: oklch(0.48 0.145 352);
+  --ds-category-6-surface: oklch(0.948 0.034 352);
+
+  /* Kiểu chữ (Plus Jakarta Sans Variable tự host qua npm, đủ glyph tiếng Việt) */
+  --ds-font-sans: "Plus Jakarta Sans Variable", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --ds-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+
+  --ds-font-size-xs: 0.875rem;
+  --ds-font-size-sm: 1rem;
+  --ds-font-size-base: 1rem;
+  --ds-font-size-lg: 1.125rem;
+  --ds-font-size-xl: 1.375rem;
+  --ds-font-size-2xl: 1.75rem;
+  --ds-font-size-3xl: 2.25rem;
+
+  --ds-leading-xs: 1.25rem;
+  --ds-leading-sm: 1.5rem;
+  --ds-leading-base: 1.5rem;
+  --ds-leading-lg: 1.625rem;
+  --ds-leading-xl: 1.75rem;
+  --ds-leading-2xl: 2.125rem;
+  --ds-leading-3xl: 2.75rem;
+
+  /* Khoảng cách */
+  --ds-spacing: 0.25rem;
+
+  /* Bo góc (mềm, thân thiện) */
+  --ds-radius-sm: 0.5rem;
+  --ds-radius-md: 0.75rem;
+  --ds-radius-lg: 1rem;
+  --ds-radius-xl: 1.5rem;
+
+  /* Đổ bóng (mềm, lan rộng, độ mờ thấp) */
+  --ds-shadow-sm: 0 2px 8px -2px oklch(0.2 0.012 70 / 0.07), 0 1px 2px 0 oklch(0.2 0.012 70 / 0.04);
+  --ds-shadow-md: 0 8px 24px -4px oklch(0.2 0.012 70 / 0.1), 0 2px 6px -1px oklch(0.2 0.012 70 / 0.05);
+  --ds-shadow-lg: 0 18px 40px -8px oklch(0.2 0.012 70 / 0.14), 0 6px 14px -4px oklch(0.2 0.012 70 / 0.06);
+
+  /* Chuyển động */
+  --ds-duration-fast: 140ms;
+  --ds-duration-normal: 220ms;
+  --ds-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Mật độ duy nhất, mobile-first (vùng chạm tối thiểu 44px) */
+  --ds-control-h-sm: 2.75rem;
+  --ds-control-h-md: 3rem;
+  --ds-control-h-lg: 3.5rem;
+  --ds-row-h: 3.5rem;
+  --ds-control-px: 1rem;
+  --ds-font-size-table: 0.9375rem;
+
+  /* Bố cục */
+  --ds-content-max-w: 80rem;
+  --ds-header-h: 4.5rem;
+  --ds-sidebar-w: 16rem;
+}
+
+.dark {
+  /* Màu bề mặt (than ấm) */
+  --ds-surface: oklch(0.155 0.008 68);
+  --ds-surface-raised: oklch(0.195 0.01 68);
+  --ds-surface-muted: oklch(0.235 0.011 68);
+  --ds-surface-hover: oklch(0.275 0.012 68);
+  --ds-surface-selected: oklch(0.28 0.045 312);
+  --ds-surface-inverse: oklch(0.96 0.006 80);
+
+  /* Màu chữ */
+  --ds-text: oklch(0.955 0.006 80);
+  --ds-text-muted: oklch(0.76 0.012 74);
+  --ds-text-link: oklch(0.79 0.13 312);
+  --ds-text-inverse: oklch(0.17 0.01 68);
+
+  /* Viền, focus và overlay */
+  --ds-border: oklch(0.3 0.012 68);
+  --ds-border-strong: oklch(0.65 0.014 72);
+  --ds-focus-ring: oklch(0.78 0.135 312);
+  --ds-overlay: oklch(0.06 0.008 65 / 0.72);
+
+  /* Hành động */
+  --ds-action-primary: oklch(0.76 0.135 312);
+  --ds-action-primary-hover: oklch(0.82 0.125 312);
+  --ds-action-primary-text: oklch(0.15 0.02 312);
+
+  --ds-action-secondary: oklch(0.26 0.011 68);
+  --ds-action-secondary-hover: oklch(0.32 0.013 68);
+  --ds-action-secondary-text: oklch(0.955 0.006 80);
+
+  --ds-action-danger: oklch(0.69 0.17 26);
+  --ds-action-danger-hover: oklch(0.75 0.16 26);
+  --ds-action-danger-text: oklch(0.15 0.018 26);
+
+  /* Trạng thái */
+  --ds-status-success: oklch(0.79 0.125 152);
+  --ds-status-success-surface: oklch(0.24 0.038 152);
+  --ds-status-warning: oklch(0.83 0.13 80);
+  --ds-status-warning-surface: oklch(0.25 0.042 75);
+  --ds-status-danger: oklch(0.78 0.15 26);
+  --ds-status-danger-surface: oklch(0.25 0.045 26);
+  --ds-status-info: oklch(0.79 0.12 235);
+  --ds-status-info-surface: oklch(0.24 0.038 235);
+
+  /* Phân loại */
+  --ds-category-1: oklch(0.78 0.13 40);
+  --ds-category-1-surface: oklch(0.25 0.044 40);
+  --ds-category-2: oklch(0.82 0.125 78);
+  --ds-category-2-surface: oklch(0.255 0.042 78);
+  --ds-category-3: oklch(0.78 0.12 148);
+  --ds-category-3-surface: oklch(0.245 0.04 148);
+  --ds-category-4: oklch(0.78 0.11 195);
+  --ds-category-4-surface: oklch(0.245 0.038 195);
+  --ds-category-5: oklch(0.79 0.13 295);
+  --ds-category-5-surface: oklch(0.25 0.044 295);
+  --ds-category-6: oklch(0.78 0.135 352);
+  --ds-category-6-surface: oklch(0.25 0.045 352);
+
+  /* Đổ bóng sâu hơn cho nền dark */
+  --ds-shadow-sm: 0 2px 8px -2px oklch(0.04 0.008 70 / 0.32), 0 1px 2px 0 oklch(0.04 0.008 70 / 0.22);
+  --ds-shadow-md: 0 8px 24px -4px oklch(0.04 0.008 70 / 0.45), 0 2px 6px -1px oklch(0.04 0.008 70 / 0.28);
+  --ds-shadow-lg: 0 18px 40px -8px oklch(0.04 0.008 70 / 0.56), 0 6px 14px -4px oklch(0.04 0.008 70 / 0.34);
+}

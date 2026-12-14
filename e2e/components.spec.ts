@@ -2,6 +2,8 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import {
   AXE_TAGS,
+  LAYERS,
+  axeDisabledFor,
   LONG_BUTTON,
   LONG_TAB,
   LONG_TH,
@@ -22,89 +24,14 @@ async function gotoPage(page: Page, pageId: string, theme: Theme = 'light', dens
   await expect(page.locator('main h1').first()).toBeVisible();
 }
 
-/** Đưa focus bàn phím vào nút theo tên và nhấn Enter. */
-async function pressEnterOn(page: Page, role: 'button' | 'combobox', name: string | RegExp) {
-  const el = page.getByRole(role, { name });
-  await el.focus();
-  await expect(el).toBeFocused();
-  await page.keyboard.press('Enter');
-  return el;
-}
-
 const onlyDesktop = (testInfo: { project: { name: string } }) => testInfo.project.name === 'desktop';
 
 // ---------------------------------------------------------------------------
 // Cách mở từng lớp nổi bằng bàn phím (dùng cho test hành vi và test axe + ảnh).
 // ---------------------------------------------------------------------------
 
-interface Layer {
-  name: string;
-  pageId: string;
-  shot: string;
-  open: (page: Page) => Promise<void>;
-  layer: (page: Page) => Locator;
-}
-
-const LAYERS: Layer[] = [
-  {
-    name: 'Dialog',
-    pageId: 'ui/dialog',
-    shot: 'ui/dialog--open',
-    open: async (page) => void (await pressEnterOn(page, 'button', 'Sửa khách hàng')),
-    layer: (page) => page.getByRole('dialog', { name: 'Sửa thông tin khách hàng' }),
-  },
-  {
-    name: 'AlertDialog',
-    pageId: 'ui/dialog',
-    shot: 'ui/dialog--alert-open',
-    open: async (page) => void (await pressEnterOn(page, 'button', 'Xóa đơn hàng')),
-    layer: (page) => page.getByRole('alertdialog', { name: 'Xóa 3 đơn hàng?' }),
-  },
-  {
-    name: 'Sheet',
-    pageId: 'ui/sheet',
-    shot: 'ui/sheet--open',
-    open: async (page) => void (await pressEnterOn(page, 'button', 'Xem chi tiết')),
-    layer: (page) => page.getByRole('dialog', { name: 'Chi tiết khách hàng' }),
-  },
-  {
-    name: 'DropdownMenu',
-    pageId: 'ui/dropdown-menu',
-    shot: 'ui/dropdown-menu--open',
-    open: async (page) => void (await pressEnterOn(page, 'button', 'Thao tác')),
-    layer: (page) => page.getByRole('menu'),
-  },
-  {
-    name: 'Select',
-    pageId: 'ui/select',
-    shot: 'ui/select--open',
-    open: async (page) => void (await pressEnterOn(page, 'combobox', /Trạng thái đơn hàng/)),
-    layer: (page) => page.getByRole('listbox'),
-  },
-  {
-    name: 'Combobox',
-    pageId: 'ui/combobox',
-    shot: 'ui/combobox--open',
-    open: async (page) => void (await pressEnterOn(page, 'combobox', /Chi nhánh/)),
-    layer: (page) => page.getByPlaceholder('Tìm chi nhánh…'),
-  },
-  {
-    name: 'CommandDialog',
-    pageId: 'ui/command',
-    shot: 'ui/command--open',
-    open: async (page) => void (await pressEnterOn(page, 'button', 'Mở bảng lệnh')),
-    layer: (page) => page.getByRole('dialog', { name: 'Bảng lệnh' }),
-  },
-  {
-    name: 'Tooltip',
-    pageId: 'ui/tooltip',
-    shot: 'ui/tooltip--open',
-    open: async (page) => {
-      await page.getByRole('button', { name: 'Sao chép liên kết' }).focus();
-    },
-    layer: (page) => page.getByRole('tooltip'),
-  },
-];
+// LAYERS (định nghĩa chung với friendly.spec) nằm trong helpers.ts, gồm DatePicker,
+// DateRangePicker và BottomSheet của #5.
 
 const layerOf = (name: string) => LAYERS.find((l) => l.name === name)!;
 
@@ -369,7 +296,8 @@ test.describe('lớp nổi đang mở', () => {
           const axe = new AxeBuilder({ page }).withTags(AXE_TAGS);
           // Select và DropdownMenu: Radix ẩn phần còn lại của trang (hideOthers) khi focus đã nằm trong
           // listbox/menu; axe chỉ miễn aria-hidden-focus cho role="dialog" aria-modal, nên tắt riêng rule này.
-          if (layer.name === 'Select' || layer.name === 'DropdownMenu') axe.disableRules(['aria-hidden-focus']);
+          const disabled = axeDisabledFor(layer.name);
+          if (disabled.length > 0) axe.disableRules(disabled);
           const results = await axe.analyze();
           const summary = results.violations.map((v) => ({
             id: v.id,

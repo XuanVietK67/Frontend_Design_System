@@ -8,6 +8,14 @@ const root = path.resolve(import.meta.dirname, '..');
 // cần directive khi gọi hook, dùng createContext, import radix-ui|sonner|cmdk|recharts,
 // có handler JSX nội tuyến, hoặc re-export từ file client.
 const NEEDS_DIRECTIVE = [
+  'core/ui/carousel/carousel.tsx',
+  'core/ui/chip/chip.tsx',
+  'core/ui/date-picker/date-picker.tsx',
+  'core/ui/date-picker/date-range-picker.tsx',
+  'core/ui/image-card/image-card.tsx',
+  'core/ui/progress/progress.tsx',
+  'core/ui/quantity-picker/quantity-picker.tsx',
+  'core/ui/rating/rating-input.tsx',
   'core/ui/avatar/avatar.tsx',
   'core/ui/button/button.tsx',
   'core/ui/checkbox/checkbox.tsx',
@@ -71,8 +79,8 @@ function hasDirective(rel: string): boolean {
 }
 
 describe('"use client"', () => {
-  it('danh sách cố định có 30 file và đều tồn tại', () => {
-    expect(NEEDS_DIRECTIVE).toHaveLength(30);
+  it('danh sách cố định có 38 file và đều tồn tại', () => {
+    expect(NEEDS_DIRECTIVE).toHaveLength(38);
     for (const rel of NEEDS_DIRECTIVE) expect(fs.existsSync(path.join(root, rel)), rel).toBe(true);
   });
 
@@ -83,7 +91,9 @@ describe('"use client"', () => {
   }
 
   it('mọi file .ts/.tsx không-demo, không-test ngoài danh sách không có directive', () => {
-    const others = candidates().filter((rel) => !NEEDS_DIRECTIVE.includes(rel));
+    // calendar.tsx bọc react-day-picker (thư viện tự có directive): có hay không đều được.
+    const OPTIONAL = ['core/ui/date-picker/calendar.tsx'];
+    const others = candidates().filter((rel) => !NEEDS_DIRECTIVE.includes(rel) && !OPTIONAL.includes(rel));
     expect(others.length).toBeGreaterThan(20);
     const offenders = others.filter((rel) => hasDirective(rel));
     expect(offenders).toEqual([]);

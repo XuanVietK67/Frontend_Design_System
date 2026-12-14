@@ -6,11 +6,11 @@ Dành cho agent lập kế hoạch chọn đúng **một** design system và cá
 
 1. **Người dùng là khách hàng cuối hay người vận hành?**
    - **Người vận hành nội bộ** (admin, CRM, vận hành, tài chính, công cụ dev) → xét `workspace`.
-   - **Khách hàng cuối** (ứng dụng tiêu dùng, đặt lịch khách lẻ, trang marketing) → chưa có system hợp: dừng và hỏi người dùng (system `friendly` sẽ thêm sau #6).
-   - **Product có cả phía khách hàng cuối và phía vận hành:** đánh giá từng phía riêng — phía vận hành dùng `workspace`, phía khách hàng cuối dừng và hỏi người dùng.
+   - **Khách hàng cuối** (ứng dụng tiêu dùng, đặt chỗ, dịch vụ, lập kế hoạch cá nhân, nội dung nhẹ) → xét `friendly`.
+   - **Product có cả phía khách hàng cuối và phía vận hành:** đánh giá từng phía riêng — phía vận hành dùng `workspace`, phía khách hàng cuối dùng `friendly`.
 2. **Product có ảnh / illustration riêng không?**
    - **Không** (chủ yếu là bảng, biểu mẫu, số liệu, icon) → hợp với `workspace`.
-   - **Có và lấy ảnh / illustration làm chủ đạo** → chưa có system hợp: dừng và hỏi người dùng (đợi `friendly` sau #6).
+   - **Có và lấy ảnh làm chủ đạo** → hợp với `friendly`.
 3. **Đơn vị làm việc chính là gì?**
    - Đối chiếu với cột **Đơn vị làm việc** ở bảng **Pattern dùng kèm** để chọn các mã pattern cần cài (có thể chọn nhiều, hoặc không chọn pattern nào nếu chỉ cần `core/ui`).
    - **Khi nào chọn `app-shell`:** mọi product `workspace` có nhiều màn hình đều cần khung quản trị (`app-shell`); chỉ bỏ qua khi chỉ là một màn hình đơn lẻ được nhúng.
@@ -20,6 +20,7 @@ Dành cho agent lập kế hoạch chọn đúng **một** design system và cá
 | Mã | Hợp với | Không dùng khi | Mật độ | Cần asset | Đặc tả |
 |---|---|---|---|---|---|
 | `workspace` | Người vận hành nội bộ (admin, CRM, vận hành, tài chính, công cụ dev). Có component core và 7 pattern | Khách hàng cuối, trang marketing, product lấy ảnh làm chủ đạo | `compact` mặc định + `comfortable` | Không cần asset riêng (icon `lucide-react`, font Inter tự host) | `systems/workspace/DESIGN.md` |
+| `friendly` | Khách hàng cuối, đặt chỗ, dịch vụ, lập kế hoạch cá nhân, nội dung nhẹ. Có component core, pattern ở #6 | Bảng dữ liệu dày, công cụ vận hành nội bộ | Một mức, mobile-first (chạm 44px, chữ 16px) | Ảnh sản phẩm (có `ImagePlaceholder` khi chưa có), font Plus Jakarta Sans tự host | `systems/friendly/DESIGN.md` |
 
 ## Pattern dùng kèm
 
@@ -35,7 +36,7 @@ Dành cho agent lập kế hoạch chọn đúng **một** design system và cá
 
 ## Mã quy tắc DS
 
-- Mã `DS-CORE-xx` nằm trong `core/RULES.md`, mã `DS-WS-xx` nằm trong `systems/<id>/DESIGN.md`; mỗi quy tắc một dòng bắt đầu bằng `- **DS-…**`.
+- Mã `DS-CORE-xx` nằm trong `core/RULES.md`, mã `DS-WS-xx` / `DS-FR-xx` nằm trong `systems/<id>/DESIGN.md`; mỗi quy tắc một dòng bắt đầu bằng `- **DS-…**`.
 - Liệt kê nhanh bằng `grep -n '^- \*\*DS-' <file>` thay vì đọc cả file.
 
 ## Cài đặt vào product

@@ -38,7 +38,8 @@ docs/
 ## Ngăn xếp công nghệ
 
 - Vite + React + TypeScript + Tailwind CSS v4 (nạp qua `@tailwindcss/vite`)
-- Thành phần nền tảng: Radix UI (`radix-ui`), công thức shadcn/ui (`class-variance-authority`, `clsx`, `tailwind-merge`), `lucide-react`, `sonner`, `cmdk`, font `@fontsource-variable/inter`
+- Thành phần nền tảng: Radix UI (`radix-ui`), công thức shadcn/ui (`class-variance-authority`, `clsx`, `tailwind-merge`), `lucide-react`, `sonner`, `cmdk`, `react-day-picker`, font `@fontsource-variable/inter` và `@fontsource-variable/plus-jakarta-sans`
+- Hệ thống thiết kế hiện có: `workspace` (quản trị, vận hành nội bộ; 2 mật độ, 7 pattern) và `friendly` (ứng dụng người dùng cuối; một mật độ mobile-first, vùng chạm ≥ 44px, chữ cơ sở 16px)
 - Kiểm tra chất lượng: ESLint (kèm `eslint-plugin-jsx-a11y`), TypeScript, `check-ds` (`culori`), Vitest, Playwright + `@axe-core/playwright`
 
 ## Các lệnh chính

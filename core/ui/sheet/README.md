@@ -3,13 +3,14 @@
 ## Khi nào dùng
 
 - Hiển thị bảng chi tiết bản ghi, nhật ký hoạt động hoặc bộ lọc nâng cao trượt từ cạnh phải/trái mà vẫn giữ ngữ cảnh trang phía sau.
+- Dùng `side="bottom"` (bottom sheet) dưới `md` cho bộ lọc và lựa chọn bổ sung thay vì hộp thoại giữa màn (`DS-FR-07`).
 - Dùng thay `Dialog` khi nội dung dài, có nhiều mục cần cuộn dọc.
 
 ## Props
 
 - `Sheet`, `SheetTrigger`, `SheetClose`, `SheetPortal`, `SheetOverlay`, `SheetHeader`, `SheetFooter`, `SheetTitle`, `SheetDescription`.
-- `SheetContent`: `side?: 'right' | 'left'` (mặc định `'right'`), `showCloseButton?: boolean` (mặc định `true`), `closeLabel?: string` (mặc định theo locale đã cài).
-- Chiều rộng mặc định `w-full max-w-md` (tràn đủ màn 390px và giới hạn gọn trên desktop).
+- `SheetContent`: `side?: 'right' | 'left' | 'bottom'` (mặc định `'right'`), `showCloseButton?: boolean` (mặc định `true`), `closeLabel?: string` (mặc định theo locale đã cài).
+- `right`/`left` có chiều rộng `w-full max-w-md`; `bottom` nằm sát đáy (`max-h-5/6 rounded-t-xl`), căn giữa từ `md` (`md:max-w-lg`) và có thanh kéo trang trí `aria-hidden` (không kéo để đóng).
 
 ## A11y
 

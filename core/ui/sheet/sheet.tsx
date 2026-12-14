@@ -46,6 +46,12 @@ export function SheetContent({
         className={cn(sheetContentVariants({ side }), className)}
         {...props}
       >
+        {side === 'bottom' && (
+          <div
+            aria-hidden="true"
+            className="mx-auto -mt-2 h-1.5 w-12 shrink-0 rounded-full bg-border-strong"
+          />
+        )}
         {children}
         {showCloseButton && (
           <DialogPrimitive.Close asChild>

@@ -588,11 +588,31 @@ const UI_DIRS = [
   'button', 'icon-button', 'input', 'textarea', 'field', 'checkbox', 'radio', 'switch', 'badge',
   'avatar', 'skeleton', 'empty-state', 'table', 'pagination', 'select', 'combobox', 'tabs',
   'tooltip', 'dropdown-menu', 'dialog', 'sheet', 'toast', 'command',
+  'image-card', 'carousel', 'date-picker', 'quantity-picker', 'rating', 'chip', 'steps', 'progress',
 ];
 
 describe('core/ui', () => {
-  it('có 23 thư mục component', () => {
-    expect(UI_DIRS).toHaveLength(23);
+  it('có 31 thư mục component (23 + 8 cho người dùng cuối)', () => {
+    expect(UI_DIRS).toHaveLength(31);
+    const actual = fs
+      .readdirSync(path.join(root, 'core/ui'), { withFileTypes: true })
+      .filter((e) => e.isDirectory())
+      .map((e) => e.name)
+      .sort();
+    expect(actual).toEqual([...UI_DIRS].sort());
+  });
+
+  it('có core/ui/sheet/bottom-sheet.demo.tsx', () => {
+    expect(fs.existsSync(path.join(root, 'core/ui/sheet/bottom-sheet.demo.tsx'))).toBe(true);
+  });
+
+  it('file không-demo, không-test trong core/ui không chứa "workspace" hay "friendly"', () => {
+    const files = fs
+      .globSync('core/ui/**/*.{ts,tsx}', { cwd: root })
+      .filter((f) => !/(^|[./-])demo([.-]|$)/.test(f) && !/\.test\./.test(f));
+    expect(files.length).toBeGreaterThan(30);
+    const hits = files.filter((f) => /workspace|friendly/i.test(read(f)));
+    expect(hits).toEqual([]);
   });
 
   for (const name of UI_DIRS) {
@@ -609,17 +629,17 @@ describe('core/ui', () => {
   }
 });
 
-describe('phiên bản 0.4.0 (#4, lượt B)', () => {
-  it('package.json version 0.4.0 và CHANGELOG có "## [0.4.0]"', () => {
+describe('phiên bản 0.5.0 (#5)', () => {
+  it('package.json version 0.5.0 và CHANGELOG có "## [0.5.0]"', () => {
     const pkg = JSON.parse(read('package.json')) as { version?: string };
-    expect(pkg.version).toBe('0.4.0');
-    expect(read('CHANGELOG.md')).toContain('## [0.4.0]');
+    expect(pkg.version).toBe('0.5.0');
+    expect(read('CHANGELOG.md')).toContain('## [0.5.0]');
   });
 
-  it('package-lock.json: hai trường version của gói gốc là 0.4.0', () => {
+  it('package-lock.json: hai trường version của gói gốc là 0.5.0', () => {
     const lock = JSON.parse(read('package-lock.json')) as { version?: string; packages?: Record<string, { version?: string }> };
-    expect(lock.version).toBe('0.4.0');
-    expect(lock.packages?.['']?.version).toBe('0.4.0');
+    expect(lock.version).toBe('0.5.0');
+    expect(lock.packages?.['']?.version).toBe('0.5.0');
   });
 });
 
@@ -646,6 +666,97 @@ describe('tên sản phẩm tham chiếu của #4', () => {
       .filter((f) => f !== 'package-lock.json' && f !== 'scripts/docs.test.ts')
       .filter((f) => fs.existsSync(path.join(root, f)) && !/\.(png|jpe?g|woff2?|ico)$/.test(f));
     const hits = files.filter((f) => re.test(fs.readFileSync(path.join(root, f), 'utf8')));
+    expect(hits).toEqual([]);
+  });
+});
+
+const toRem = (css: string, name: string): number => {
+  const m = css.match(new RegExp(`${name}:\\s*([0-9.]+)rem`));
+  expect(m, `thiếu ${name} (đơn vị rem)`).toBeTruthy();
+  return parseFloat(m![1]);
+};
+
+describe('systems/friendly (#5)', () => {
+  const css = () => read('systems/friendly/tokens.css');
+
+  it('tokens.css: một mật độ, không có khối comfortable', () => {
+    expect(css()).not.toMatch(/\[data-density="comfortable"\]/);
+  });
+
+  it('tokens.css: chữ cơ sở 1rem, sm ≥ 1rem, control-h-sm ≥ 2.75rem (chạm 44px)', () => {
+    expect(toRem(css(), '--ds-font-size-base')).toBe(1);
+    expect(toRem(css(), '--ds-font-size-sm')).toBeGreaterThanOrEqual(1);
+    expect(toRem(css(), '--ds-control-h-sm')).toBeGreaterThanOrEqual(2.75);
+  });
+
+  it('tokens.css có :root và .dark', () => {
+    expect(css()).toMatch(/:root\s*\{/);
+    expect(css()).toMatch(/\.dark\s*\{/);
+  });
+
+  it('fonts.ts import gói Plus Jakarta Sans', () => {
+    expect(read('systems/friendly/fonts.ts')).toContain('@fontsource-variable/plus-jakarta-sans');
+  });
+
+  it('có patterns/README.md', () => {
+    expect(fs.existsSync(path.join(root, 'systems/friendly/patterns/README.md'))).toBe(true);
+  });
+
+  it('analysis.md có "## Art direction"', () => {
+    expect(read('systems/friendly/analysis.md')).toContain('## Art direction');
+  });
+});
+
+describe('systems/friendly/DESIGN.md (#5)', () => {
+  const text = () => read('systems/friendly/DESIGN.md');
+
+  it('không quá 150 dòng', () => {
+    expect(text().split('\n').length).toBeLessThanOrEqual(150);
+  });
+
+  it('có đủ heading bắt buộc', () => {
+    for (const h of [
+      '## Khi nào dùng',
+      '## Khi không dùng',
+      '## Nguyên tắc thị giác',
+      '## Art direction',
+      '## Quy tắc riêng (DS-FR)',
+      '## Anti-pattern',
+      '## Cài đặt',
+      '## Pattern đi kèm',
+    ]) {
+      expect(text(), h).toContain(h);
+    }
+  });
+
+  it('có DS-FR-01..12, mỗi mã đúng một dòng định nghĩa và dòng đó có "Kiểm bằng:"', () => {
+    const lines = text().split('\n');
+    for (let n = 1; n <= 12; n++) {
+      const code = `DS-FR-${String(n).padStart(2, '0')}`;
+      const re = new RegExp(`^\\s*(?:[-*+]\\s+|\\|\\s*)?(?:\\*\\*|\`)?${code}\\b`);
+      const defs = lines.filter((l) => re.test(l));
+      expect(defs, code).toHaveLength(1);
+      expect(defs[0], code).toContain('Kiểm bằng:');
+    }
+  });
+});
+
+describe('catalog.md: friendly (#5)', () => {
+  it('có dòng system friendly trong bảng, ≤ 80 dòng', () => {
+    const text = read('catalog.md');
+    expect(text).toMatch(/^\|\s*`?friendly`?\s*\|/m);
+    expect(text.split('\n').length).toBeLessThanOrEqual(80);
+  });
+
+  it('không còn câu "friendly sẽ thêm" trong *.md (ngoài docs/references)', async () => {
+    const { execFileSync } = await import('node:child_process');
+    const files = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], {
+      cwd: root,
+      encoding: 'utf8',
+    })
+      .split('\0')
+      .filter((f) => f.endsWith('.md') && !f.startsWith('docs/references/') && fs.existsSync(path.join(root, f)));
+    const hits = files.filter((f) => /friendly sẽ thêm/i.test(read(f)));
     expect(hits).toEqual([]);
   });
 });
