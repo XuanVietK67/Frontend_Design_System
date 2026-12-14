@@ -1,3 +1,5 @@
+'use client';
+
 import { useId, useState } from 'react';
 import { Check, ChevronsUpDown } from 'lucide-react';
 import { Popover as PopoverPrimitive } from 'radix-ui';

@@ -1,3 +1,5 @@
+'use client';
+
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { getPageItems } from '@core/lib/pagination';
 import { cn } from '@core/lib/utils';

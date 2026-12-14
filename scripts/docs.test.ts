@@ -17,7 +17,7 @@ async function loadContract(): Promise<Contract> {
 }
 
 const RULE_CODES = [
-  '01', '02', '03', '04', '05',
+  '01', '02', '03', '04', '05', '06',
   '10', '11', '12', '13', '14',
   '20', '21', '22', '23',
   '30', '31', '32', '33', '34', '35',
@@ -230,11 +230,36 @@ describe('systems/workspace/DESIGN.md', () => {
     expect(l.at(-1) === '' ? l.length - 1 : l.length).toBeLessThanOrEqual(150);
   });
 
-  it('có DS-WS-01..09, mỗi dòng quy tắc có "Kiểm bằng:"', () => {
+  it('có DS-WS-01..17, mỗi dòng quy tắc có "Kiểm bằng:", không trùng mã', () => {
     const ruleLines = lines().filter((l) => WS_LINE.test(l));
     const codes = ruleLines.map((l) => l.match(WS_LINE)![1]);
-    for (let i = 1; i <= 9; i++) expect(codes, `thiếu DS-WS-0${i}`).toContain(`DS-WS-0${i}`);
+    for (let i = 1; i <= 17; i++) {
+      const code = `DS-WS-${String(i).padStart(2, '0')}`;
+      expect(codes, `thiếu ${code}`).toContain(code);
+    }
+    expect(new Set(codes).size).toBe(codes.length);
     for (const line of ruleLines) expect(line, line).toMatch(/Kiểm bằng:/);
+  });
+
+  it('câu dẫn nói đúng số quy tắc riêng (17)', () => {
+    expect(read('systems/workspace/DESIGN.md')).toMatch(/Bổ sung 17 quy tắc/);
+  });
+
+  it('bảng "## Pattern đi kèm" có 4 dòng: app-shell, record, task, transaction', () => {
+    const l = lines();
+    const start = l.findIndex((x) => x.trim() === '## Pattern đi kèm');
+    expect(start, 'thiếu mục ## Pattern đi kèm').toBeGreaterThanOrEqual(0);
+    const rest = l.slice(start + 1);
+    const end = rest.findIndex((x) => /^## /.test(x));
+    const rows = (end < 0 ? rest : rest.slice(0, end)).filter(
+      (x) => x.trim().startsWith('|') && !/^\|[\s:|-]+\|?$/.test(x.trim()),
+    );
+    // dòng đầu là tiêu đề cột
+    const body = rows.slice(1);
+    expect(body).toHaveLength(4);
+    for (const name of PATTERNS) {
+      expect(body.filter((r) => r.includes(`\`${name}\``)), name).toHaveLength(1);
+    }
   });
 
   it('có các heading bắt buộc', () => {
@@ -254,6 +279,227 @@ describe('systems/workspace/DESIGN.md', () => {
 describe('catalog.md', () => {
   it('có dòng system workspace', () => {
     expect(read('catalog.md')).toMatch(/^\|\s*`?workspace`?\s*\|/m);
+  });
+
+  it('dòng workspace ghi "Có component core và 4 pattern"', () => {
+    const row = read('catalog.md')
+      .split('\n')
+      .find((x) => /^\|\s*`?workspace`?\s*\|/.test(x))!;
+    expect(row).toContain('Có component core và 4 pattern');
+  });
+
+  const lineCount = (text: string) => {
+    const rows = text.split('\n');
+    return rows.at(-1) === '' ? rows.length - 1 : rows.length;
+  };
+  const tableAfter = (text: string, heading: RegExp) => {
+    const l = text.split('\n');
+    const start = l.findIndex((x) => heading.test(x));
+    expect(start, `thiếu mục ${heading}`).toBeGreaterThanOrEqual(0);
+    const rest = l.slice(start + 1);
+    const end = rest.findIndex((x) => /^#{1,6}\s/.test(x));
+    return (end < 0 ? rest : rest.slice(0, end)).filter((x) => x.trim().startsWith('|'));
+  };
+
+  it('không quá 80 dòng', () => {
+    expect(lineCount(read('catalog.md'))).toBeLessThanOrEqual(80);
+  });
+
+  it('có đủ 3 câu hỏi chọn đúng chữ', () => {
+    const text = read('catalog.md');
+    expect(text).toContain('Người dùng là khách hàng cuối hay người vận hành?');
+    expect(text).toContain('Product có ảnh / illustration riêng không?');
+    expect(text).toContain('Đơn vị làm việc chính là gì?');
+  });
+
+  it('bảng system có header Hợp với, Không dùng khi, Mật độ, Cần asset', () => {
+    const header = read('catalog.md')
+      .split('\n')
+      .find((x) => x.trim().startsWith('|') && x.includes('Hợp với'))!;
+    expect(header, 'thiếu header bảng system').toBeTruthy();
+    for (const col of ['Mã', 'Hợp với', 'Không dùng khi', 'Mật độ', 'Cần asset']) {
+      expect(header, col).toContain(col);
+    }
+  });
+
+  it('bảng "Pattern dùng kèm": cột Đơn vị làm việc, cột System, 4 mã pattern của workspace', () => {
+    const rows = tableAfter(read('catalog.md'), /^#{1,6}\s+Pattern dùng kèm/);
+    expect(rows[0]).toMatch(/^\|\s*Đơn vị làm việc\b/);
+    expect(rows[0]).toContain('System');
+    for (const name of PATTERNS) {
+      expect(rows.some((r) => r.includes(name) && r.includes('workspace')), name).toBe(true);
+    }
+  });
+
+  it('nhắc install-ds và docs/agent-guide.md', () => {
+    const text = read('catalog.md');
+    expect(text).toContain('install-ds');
+    expect(text).toContain('docs/agent-guide.md');
+  });
+});
+
+describe('core/RULES.md: DS-CORE-06', () => {
+  it('có quy tắc DS-CORE-06 về src/design-system và install-ds', () => {
+    const line = read('core/RULES.md')
+      .split('\n')
+      .find((l) => /DS-CORE-06\b/.test(l))!;
+    expect(line, 'thiếu DS-CORE-06').toBeTruthy();
+    expect(line).toContain('src/design-system/');
+    expect(line).toContain('install-ds');
+  });
+});
+
+describe('docs/agent-guide.md', () => {
+  const HEADINGS = [
+    '## Plan',
+    '## Set up',
+    '## Tests',
+    '## Implement',
+    '## Review',
+    '## Cập nhật design system',
+    '## Đồng bộ artifact',
+    '## Đề xuất sửa CLAUDE.md của đội',
+  ];
+
+  it('không quá 160 dòng, đủ 8 heading', () => {
+    const rows = read('docs/agent-guide.md').split('\n');
+    expect(rows.at(-1) === '' ? rows.length - 1 : rows.length).toBeLessThanOrEqual(160);
+    for (const h of HEADINGS) expect(rows, h).toContain(h);
+  });
+
+  it('nhắc install-ds.mjs và check-ds.mjs', () => {
+    const text = read('docs/agent-guide.md');
+    expect(text).toContain('install-ds.mjs');
+    expect(text).toContain('check-ds.mjs');
+  });
+});
+
+describe('CHANGELOG.md và version', () => {
+  it('package.json version là semver, CHANGELOG có "## [<version>]"', () => {
+    const pkg = JSON.parse(read('package.json')) as { version?: string };
+    expect(pkg.version, 'thiếu version').toMatch(/^\d+\.\d+\.\d+$/);
+    expect(read('CHANGELOG.md')).toContain(`## [${pkg.version}]`);
+  });
+});
+
+describe('package.json: test:install', () => {
+  it('có script test:install chạy install-smoke.mjs', () => {
+    const pkg = JSON.parse(read('package.json')) as { scripts: Record<string, string> };
+    expect(pkg.scripts['test:install']).toBe('node scripts/install-smoke.mjs');
+  });
+});
+
+describe('import giữa file demo và file thường', () => {
+  const DEMO = /(^|[.-])demo([.-]|$)/;
+  const IMPORT = /(?:from\s+|import\s*\(\s*|import\s+)['"](\.[^'"]*)['"]/g;
+
+  function walk(dir: string): string[] {
+    return fs.readdirSync(path.join(root, dir), { withFileTypes: true }).flatMap((e) => {
+      const rel = `${dir}/${e.name}`;
+      if (e.isDirectory()) return walk(rel);
+      return /\.tsx?$/.test(e.name) ? [rel] : [];
+    });
+  }
+
+  const files = () => [
+    ...walk('core/ui'),
+    ...walk('core/lib'),
+    ...walk('systems/workspace/patterns'),
+  ];
+  const importsOf = (f: string) =>
+    [...read(f).matchAll(IMPORT)].map((m) => path.posix.normalize(path.posix.join(path.posix.dirname(f), m[1])));
+  const isDemoPath = (p: string) => p.split('/').some((seg) => DEMO.test(seg.replace(/\.(tsx?)$/, '')));
+
+  it('file không-demo không import file demo', () => {
+    const offenders: string[] = [];
+    for (const f of files()) {
+      if (isDemoPath(path.posix.basename(f)) || /\.test\./.test(f)) continue;
+      for (const target of importsOf(f)) {
+        if (isDemoPath(path.posix.basename(target))) offenders.push(`${f} → ${target}`);
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+
+  it('file không-demo không import thư mục pattern khác', () => {
+    const base = 'systems/workspace/patterns';
+    const offenders: string[] = [];
+    for (const f of walk(base)) {
+      if (isDemoPath(path.posix.basename(f)) || /\.test\./.test(f)) continue;
+      const own = f.slice(base.length + 1).split('/');
+      const ownDir = own.length > 1 ? own[0] : null;
+      for (const target of importsOf(f)) {
+        if (!target.startsWith(`${base}/`)) continue;
+        const parts = target.slice(base.length + 1).split('/');
+        if (parts.length > 1 && parts[0] !== ownDir) offenders.push(`${f} → ${target}`);
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+});
+
+const PATTERNS = ['app-shell', 'record', 'task', 'transaction'];
+const DEMO_FILES = [
+  'app-shell/app-shell.demo.tsx',
+  'record/record-list.demo.tsx',
+  'record/record-detail.demo.tsx',
+  'task/task-list.demo.tsx',
+  'task/task-detail.demo.tsx',
+  'transaction/transaction-overview.demo.tsx',
+  'transaction/transaction-detail.demo.tsx',
+];
+const README_HEADINGS = [
+  '## Khi nào dùng',
+  '## Cấu thành',
+  '## Hành vi',
+  '## Responsive',
+  '## Trạng thái',
+  '## A11y',
+  '## Không nên',
+  '## Quy tắc liên quan',
+];
+
+describe('systems/workspace/patterns', () => {
+  const base = 'systems/workspace/patterns';
+
+  for (const name of PATTERNS) {
+    it(`${name}: README ≤ 80 dòng, đủ 8 heading, có ≥ 1 *.demo.tsx`, () => {
+      const dir = path.join(root, base, name);
+      expect(fs.existsSync(dir), `thiếu thư mục ${base}/${name}`).toBe(true);
+      const readme = fs.readFileSync(path.join(dir, 'README.md'), 'utf8');
+      const rows = readme.split('\n');
+      expect(rows.at(-1) === '' ? rows.length - 1 : rows.length).toBeLessThanOrEqual(80);
+      for (const h of README_HEADINGS) expect(rows, `${name}: thiếu ${h}`).toContain(h);
+      expect(fs.readdirSync(dir).some((f) => f.endsWith('.demo.tsx')), `${name}: thiếu demo`).toBe(true);
+    });
+  }
+
+  it('đủ 7 file demo theo tên', () => {
+    for (const f of DEMO_FILES) expect(fs.existsSync(path.join(root, base, f)), `thiếu ${f}`).toBe(true);
+  });
+
+  it('patterns/README.md có bảng 4 pattern, nhắc demo.ts và Recharts', () => {
+    const text = read(`${base}/README.md`);
+    for (const name of PATTERNS) expect(text, name).toContain(`\`${name}\``);
+    expect(text).toMatch(/Recharts/);
+    expect(text).toMatch(/demo\.ts/);
+  });
+
+  it('chỉ transaction/ được import recharts', async () => {
+    const { execFileSync } = await import('node:child_process');
+    const files = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], {
+      cwd: root,
+      encoding: 'utf8',
+    })
+      .split('\0')
+      .filter((f) => /\.(tsx?|mjs|cjs|js|jsx)$/.test(f))
+      .filter((f) => f !== 'scripts/docs.test.ts' && fs.existsSync(path.join(root, f)));
+    const importRe = /(?:from\s+|import\s*\(\s*|require\s*\(\s*|import\s+)['"]recharts(?:\/[^'"]*)?['"]/;
+    const importers = files.filter((f) => importRe.test(fs.readFileSync(path.join(root, f), 'utf8')));
+    expect(importers.length, 'revenue-chart.tsx phải import recharts').toBeGreaterThan(0);
+    for (const f of importers) {
+      expect(f.startsWith(`${base}/transaction/`), `${f} import recharts ngoài transaction/`).toBe(true);
+    }
   });
 });
 

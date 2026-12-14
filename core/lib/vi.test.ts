@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { getInitials, normalizeVi, viFilter } from './vi';
+import { compareVi, getInitials, normalizeVi, viFilter } from './vi';
+
+describe('compareVi', () => {
+  it('sắp xếp theo bảng chữ cái tiếng Việt', () => {
+    expect(['Đặng', 'Dung', 'Bình', 'Ánh', 'An'].sort(compareVi)).toEqual(['An', 'Ánh', 'Bình', 'Dung', 'Đặng']);
+  });
+
+  it('so số theo giá trị, không theo từng ký tự', () => {
+    expect(compareVi('CV-9', 'CV-10')).toBeLessThan(0);
+  });
+});
 
 describe('normalizeVi', () => {
   it('chữ thường, bỏ dấu, đ → d', () => {

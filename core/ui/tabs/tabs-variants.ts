@@ -1,9 +1,6 @@
-import { createContext } from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
 
 export type TabsVariant = 'line' | 'segmented';
-
-export const TabsVariantContext = createContext<TabsVariant>('line');
 
 export const tabsListVariants = cva('inline-flex max-w-full items-center gap-1 overflow-x-auto', {
   variants: {

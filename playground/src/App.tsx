@@ -22,7 +22,14 @@ export function App() {
   }
 
   function navigateToPage(event: MouseEvent<HTMLAnchorElement>, pageId: string) {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+    if (
+      pageId.startsWith('patterns/') ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.button !== 0
+    ) {
       return;
     }
     event.preventDefault();
@@ -32,6 +39,10 @@ export function App() {
   const patternPages = getPatternPages(state.system);
   const allDemoPages = [...UI_PAGES, ...patternPages];
   const activeDemo = allDemoPages.find((entry) => entry.id === state.page);
+
+  if (state.page.startsWith('patterns/') && activeDemo) {
+    return <activeDemo.Component />;
+  }
 
   const pageHref = (pageId: string) => buildUrl({ ...state, page: pageId });
 
