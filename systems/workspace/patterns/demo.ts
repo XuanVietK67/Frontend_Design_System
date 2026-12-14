@@ -21,10 +21,19 @@ export function demoStatus(
   return VALID_STATUSES.has(value) ? (value as DemoStatus) : 'ready';
 }
 
+/** Đọc một tham số truy vấn từ URL hiện tại. */
+export function demoParam(
+  name: string,
+  search: string = typeof window !== 'undefined' ? window.location.search : '',
+): string | null {
+  return new URLSearchParams(search).get(name);
+}
+
 /** Tạo URL trang demo thuộc system `workspace`, giữ nguyên `theme` và `density` hiện tại. */
 export function demoHref(
   page: string,
   search: string = typeof window !== 'undefined' ? window.location.search : '',
+  extra?: Record<string, string>,
 ): string {
   const current = new URLSearchParams(search);
   const theme = current.get('theme') === 'dark' ? 'dark' : 'light';
@@ -35,5 +44,10 @@ export function demoHref(
   next.set('theme', theme);
   next.set('density', density);
   next.set('page', page);
+  if (extra) {
+    for (const [key, value] of Object.entries(extra)) {
+      next.set(key, value);
+    }
+  }
   return `/?${next.toString()}`;
 }

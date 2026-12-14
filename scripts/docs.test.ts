@@ -77,6 +77,7 @@ describe('parseContract(core/tokens/contract.md)', () => {
     'status-danger', 'status-danger-surface',
     'status-info', 'status-info-surface',
   ];
+  const CATEGORY_TOKENS = [1, 2, 3, 4, 5, 6].flatMap((i) => [`category-${i}`, `category-${i}-surface`]);
   const SIZES = ['xs', 'sm', 'base', 'lg', 'xl', '2xl', '3xl'];
   const OTHER_TOKENS: Record<string, string[]> = {
     type: ['font-sans', 'font-mono', ...SIZES.map((k) => `font-size-${k}`), ...SIZES.map((k) => `leading-${k}`)],
@@ -123,6 +124,17 @@ describe('parseContract(core/tokens/contract.md)', () => {
     }
   });
 
+  it('có 12 token --ds-category-* (6 màu + 6 nền), color, theo theme = có (lượt A)', async () => {
+    const { tokens } = await loadContract();
+    expect(CATEGORY_TOKENS).toHaveLength(12);
+    for (const name of CATEGORY_TOKENS) {
+      const t = tokens.find((x) => short(x.name) === name);
+      expect(t, `thiếu token ${name}`).toBeTruthy();
+      expect(t!.group).toBe('color');
+      expect(t!.themed, `${name} phải theo theme`).toBe(true);
+    }
+  });
+
   it('có đủ token type, spacing, radius, shadow, motion, density, layout, theo theme = không', async () => {
     const { tokens } = await loadContract();
     for (const [group, names] of Object.entries(OTHER_TOKENS)) {
@@ -139,7 +151,7 @@ describe('parseContract(core/tokens/contract.md)', () => {
     const { tokens } = await loadContract();
     const names = tokens.map((t) => short(t.name));
     expect(new Set(names).size).toBe(names.length);
-    const expected = new Set([...COLOR_TOKENS, ...Object.values(OTHER_TOKENS).flat()]);
+    const expected = new Set([...COLOR_TOKENS, ...CATEGORY_TOKENS, ...Object.values(OTHER_TOKENS).flat()]);
     expect(names.filter((n) => !expected.has(n))).toEqual([]);
   });
 
@@ -148,6 +160,18 @@ describe('parseContract(core/tokens/contract.md)', () => {
     const find = (fg: string, bg: string) => pairs.find((p) => short(p.fg) === fg && short(p.bg) === bg);
     for (const [fg, bg] of PAIRS_4_5) expect(find(fg, bg)?.min, `${fg} / ${bg}`).toBe(4.5);
     for (const [fg, bg] of PAIRS_3) expect(find(fg, bg)?.min, `${fg} / ${bg}`).toBe(3);
+  });
+
+  it('có cặp tương phản của token category: 3 với surface, surface-raised, category-N-surface; text 4.5 (lượt A)', async () => {
+    const { pairs } = await loadContract();
+    const find = (fg: string, bg: string) => pairs.find((p) => short(p.fg) === fg && short(p.bg) === bg);
+    for (let i = 1; i <= 6; i++) {
+      const c = `category-${i}`;
+      expect(find(c, 'surface')?.min, `${c} / surface`).toBe(3);
+      expect(find(c, 'surface-raised')?.min, `${c} / surface-raised`).toBe(3);
+      expect(find(c, `${c}-surface`)?.min, `${c} / ${c}-surface`).toBe(3);
+      expect(find('text', `${c}-surface`)?.min, `text / ${c}-surface`).toBe(4.5);
+    }
   });
 
   it('mọi token trong cặp đều là token color của contract', async () => {
@@ -165,7 +189,7 @@ describe('core/tokens/theme.css', () => {
     const { tokens } = await loadContract();
     const css = read('core/tokens/theme.css');
     const colors = tokens.filter((t) => t.group === 'color').map((t) => short(t.name));
-    expect(colors.length).toBe(31);
+    expect(colors.length).toBe(43);
     for (const name of colors) {
       expect(css, `thiếu --color-${name}`).toMatch(
         new RegExp(`--color-${name}\\s*:\\s*var\\(--ds-${name}\\)`),
@@ -230,10 +254,10 @@ describe('systems/workspace/DESIGN.md', () => {
     expect(l.at(-1) === '' ? l.length - 1 : l.length).toBeLessThanOrEqual(150);
   });
 
-  it('có DS-WS-01..17, mỗi dòng quy tắc có "Kiểm bằng:", không trùng mã', () => {
+  it('có DS-WS-01..21, mỗi dòng quy tắc có "Kiểm bằng:", không trùng mã (lượt B)', () => {
     const ruleLines = lines().filter((l) => WS_LINE.test(l));
     const codes = ruleLines.map((l) => l.match(WS_LINE)![1]);
-    for (let i = 1; i <= 17; i++) {
+    for (let i = 1; i <= 21; i++) {
       const code = `DS-WS-${String(i).padStart(2, '0')}`;
       expect(codes, `thiếu ${code}`).toContain(code);
     }
@@ -241,11 +265,31 @@ describe('systems/workspace/DESIGN.md', () => {
     for (const line of ruleLines) expect(line, line).toMatch(/Kiểm bằng:/);
   });
 
-  it('câu dẫn nói đúng số quy tắc riêng (17)', () => {
-    expect(read('systems/workspace/DESIGN.md')).toMatch(/Bổ sung 17 quy tắc/);
+  it('câu dẫn nói đúng số quy tắc riêng (21) (lượt B)', () => {
+    expect(read('systems/workspace/DESIGN.md')).toMatch(/Bổ sung 21 quy tắc/);
   });
 
-  it('bảng "## Pattern đi kèm" có 4 dòng: app-shell, record, task, transaction', () => {
+  it('DS-WS-11 nêu inbox, calendar, approval và giữ record, task, transaction (lượt B)', () => {
+    const line = lines().find((l) => /DS-WS-11\b/.test(l)) ?? '';
+    for (const name of ['record', 'task', 'transaction', 'inbox', 'calendar', 'approval']) {
+      expect(line, name).toContain(`\`${name}\``);
+    }
+  });
+
+  it('DS-WS-18..21 giữ nội dung chính (lượt B)', () => {
+    const line = (code: string) => lines().find((l) => new RegExp(`${code}\\b`).test(l)) ?? '';
+    expect(line('DS-WS-18')).toContain('Ghi chú nội bộ');
+    expect(line('DS-WS-18')).toContain('status-warning-surface');
+    expect(line('DS-WS-19')).toContain('aria-keyshortcuts');
+    expect(line('DS-WS-19')).toContain('?');
+    expect(line('DS-WS-20')).toContain('--ds-category-1..6');
+    expect(line('DS-WS-20')).toContain('Tabs');
+    expect(line('DS-WS-21')).toContain('Đạt');
+    expect(line('DS-WS-21')).toContain('Không đạt');
+    expect(line('DS-WS-21')).toContain('lý do');
+  });
+
+  it('bảng "## Pattern đi kèm" có 7 dòng, mỗi pattern một dòng (lượt B)', () => {
     const l = lines();
     const start = l.findIndex((x) => x.trim() === '## Pattern đi kèm');
     expect(start, 'thiếu mục ## Pattern đi kèm').toBeGreaterThanOrEqual(0);
@@ -256,7 +300,7 @@ describe('systems/workspace/DESIGN.md', () => {
     );
     // dòng đầu là tiêu đề cột
     const body = rows.slice(1);
-    expect(body).toHaveLength(4);
+    expect(body).toHaveLength(7);
     for (const name of PATTERNS) {
       expect(body.filter((r) => r.includes(`\`${name}\``)), name).toHaveLength(1);
     }
@@ -281,11 +325,11 @@ describe('catalog.md', () => {
     expect(read('catalog.md')).toMatch(/^\|\s*`?workspace`?\s*\|/m);
   });
 
-  it('dòng workspace ghi "Có component core và 4 pattern"', () => {
+  it('dòng workspace ghi "Có component core và 7 pattern" (lượt B)', () => {
     const row = read('catalog.md')
       .split('\n')
       .find((x) => /^\|\s*`?workspace`?\s*\|/.test(x))!;
-    expect(row).toContain('Có component core và 4 pattern');
+    expect(row).toContain('Có component core và 7 pattern');
   });
 
   const lineCount = (text: string) => {
@@ -322,7 +366,7 @@ describe('catalog.md', () => {
     }
   });
 
-  it('bảng "Pattern dùng kèm": cột Đơn vị làm việc, cột System, 4 mã pattern của workspace', () => {
+  it('bảng "Pattern dùng kèm": cột Đơn vị làm việc, cột System, 7 mã pattern của workspace (lượt B)', () => {
     const rows = tableAfter(read('catalog.md'), /^#{1,6}\s+Pattern dùng kèm/);
     expect(rows[0]).toMatch(/^\|\s*Đơn vị làm việc\b/);
     expect(rows[0]).toContain('System');
@@ -464,8 +508,8 @@ describe('import giữa file demo và file thường', () => {
   });
 });
 
-const PATTERNS = ['app-shell', 'record', 'task', 'transaction'];
-const DEMO_FILES = [
+const PATTERNS = ['app-shell', 'record', 'task', 'transaction', 'inbox', 'calendar', 'approval'];
+const DEMO_FILES_A = [
   'app-shell/app-shell.demo.tsx',
   'record/record-list.demo.tsx',
   'record/record-detail.demo.tsx',
@@ -473,7 +517,11 @@ const DEMO_FILES = [
   'task/task-detail.demo.tsx',
   'transaction/transaction-overview.demo.tsx',
   'transaction/transaction-detail.demo.tsx',
+  'calendar/calendar.demo.tsx',
+  'approval/approval-queue.demo.tsx',
+  'approval/approval-detail.demo.tsx',
 ];
+const DEMO_FILES_B = ['inbox/inbox.demo.tsx'];
 const README_HEADINGS = [
   '## Khi nào dùng',
   '## Cấu thành',
@@ -500,11 +548,18 @@ describe('systems/workspace/patterns', () => {
     });
   }
 
-  it('đủ 7 file demo theo tên', () => {
-    for (const f of DEMO_FILES) expect(fs.existsSync(path.join(root, base, f)), `thiếu ${f}`).toBe(true);
+  it('đủ file demo theo tên: 7 cũ + calendar, approval-queue, approval-detail (lượt A)', () => {
+    for (const f of DEMO_FILES_A) expect(fs.existsSync(path.join(root, base, f)), `thiếu ${f}`).toBe(true);
   });
 
-  it('patterns/README.md có bảng 4 pattern, nhắc demo.ts và Recharts', () => {
+  it('đủ 11 file demo theo tên, gồm inbox (lượt B)', () => {
+    for (const f of [...DEMO_FILES_A, ...DEMO_FILES_B]) {
+      expect(fs.existsSync(path.join(root, base, f)), `thiếu ${f}`).toBe(true);
+    }
+    expect(DEMO_FILES_A.length + DEMO_FILES_B.length).toBe(11);
+  });
+
+  it('patterns/README.md có bảng 7 pattern, nhắc demo.ts và Recharts (lượt B)', () => {
     const text = read(`${base}/README.md`);
     for (const name of PATTERNS) expect(text, name).toContain(`\`${name}\``);
     expect(text).toMatch(/Recharts/);
@@ -552,6 +607,47 @@ describe('core/ui', () => {
       expect(fs.readdirSync(dir).some((f) => f.endsWith('.demo.tsx')), `${name}: thiếu demo`).toBe(true);
     });
   }
+});
+
+describe('phiên bản 0.4.0 (#4, lượt B)', () => {
+  it('package.json version 0.4.0 và CHANGELOG có "## [0.4.0]"', () => {
+    const pkg = JSON.parse(read('package.json')) as { version?: string };
+    expect(pkg.version).toBe('0.4.0');
+    expect(read('CHANGELOG.md')).toContain('## [0.4.0]');
+  });
+
+  it('package-lock.json: hai trường version của gói gốc là 0.4.0', () => {
+    const lock = JSON.parse(read('package-lock.json')) as { version?: string; packages?: Record<string, { version?: string }> };
+    expect(lock.version).toBe('0.4.0');
+    expect(lock.packages?.['']?.version).toBe('0.4.0');
+  });
+});
+
+describe('tên sản phẩm tham chiếu của #4', () => {
+  const REF = ['Intercom', 'Superhuman', 'Notion', 'Ramp'];
+
+  it('danh sách tham khảo có Intercom, Superhuman, Notion, Ramp (test tên bắt đúng từ danh sách này)', () => {
+    const ref = fs.readdirSync(path.join(root, 'docs/references')).find((f) => f.startsWith('danh-sách-25'))!;
+    const text = read(`docs/references/${ref}`);
+    for (const name of REF) expect(text, name).toMatch(new RegExp(`\\*\\*\\d+\\.\\s+${name}\\b[^*]*\\*\\*`));
+  });
+
+  it('Intercom, Superhuman, Notion, Ramp chỉ xuất hiện trong systems/*/analysis.md và docs/references (khớp nguyên từ, phân biệt hoa thường)', async () => {
+    const { execFileSync } = await import('node:child_process');
+    const re = new RegExp(`(?<![\\p{L}\\p{N}])(?:${REF.join('|')})(?![\\p{L}\\p{N}])`, 'u');
+    const files = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], {
+      cwd: root,
+      encoding: 'utf8',
+    })
+      .split('\0')
+      .filter(Boolean)
+      .filter((f) => !/^systems\/[^/]+\/analysis\.md$/.test(f))
+      .filter((f) => !f.startsWith('docs/references/'))
+      .filter((f) => f !== 'package-lock.json' && f !== 'scripts/docs.test.ts')
+      .filter((f) => fs.existsSync(path.join(root, f)) && !/\.(png|jpe?g|woff2?|ico)$/.test(f));
+    const hits = files.filter((f) => re.test(fs.readFileSync(path.join(root, f), 'utf8')));
+    expect(hits).toEqual([]);
+  });
 });
 
 describe('tên sản phẩm tham chiếu', () => {

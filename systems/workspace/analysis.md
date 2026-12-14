@@ -90,3 +90,12 @@
 - **Transaction (`transaction`) — cảm hứng Mercury, Stripe Dashboard, Shopify Admin:**
   - *Lấy:* dải chỉ số tổng quan theo kỳ kèm biến động phần trăm, biểu đồ xu hướng đơn sắc tiết chế kết hợp bảng đơn hàng gần đây và trang chi tiết có bảng sản phẩm, lịch sử trạng thái và ghi chú nội bộ.
   - *Bỏ:* biểu đồ đa chuỗi màu sắc sặc sỡ hoặc thông tin chỉ xem được khi hover; giữ một chuỗi doanh thu dùng trực tiếp token `--ds-*`, kèm tóm tắt bằng chữ và bảng số liệu mở được.
+- **Inbox (`inbox`) — cảm hứng Intercom, Superhuman:**
+  - *Lấy:* bố cục 3 cột (danh sách – hội thoại – ngữ cảnh khách hàng) cuộn độc lập trên màn rộng, khung soạn thảo mở rộng được tách rõ chế độ trả lời và ghi chú nội bộ, cùng bộ phím tắt một ký tự (`J`/`K`, `R`, `N`, `A`, `E`, `?`) tăng tốc xử lý hàng đợi.
+  - *Bỏ:* lắng nghe phím tắt toàn cục trên `document` dễ xung đột với thành phần khác và bố cục 3 cột nén cứng trên màn hình nhỏ; giới hạn phím tắt trong vùng gốc của pattern (tôn trọng bộ gõ tiếng Việt), đồng thời chuyển sang điều hướng từng màn dưới `xl`.
+- **Calendar (`calendar`) — cảm hứng Notion Calendar:**
+  - *Lấy:* lưới tuần gọn làm mặc định (bắt đầu từ thứ Hai), chuyển nhanh giữa tuần/tháng/danh sách, chú giải bật tắt nhiều lịch phân màu từ token `--ds-category-1..6`, xem chi tiết trong `Sheet` và lớp hiển thị khung giờ trống trong giờ làm việc.
+  - *Bỏ:* kéo thả sự kiện là cách duy nhất và chỉ dùng chấm màu để phân biệt lịch; mọi lịch đi kèm icon và nhãn chữ, mọi thao tác tạo/xem/xóa đều dùng được hoàn toàn bằng bàn phím.
+- **Approval (`approval`) — cảm hứng Ramp:**
+  - *Lấy:* hàng đợi chờ duyệt gọn có tổng số tiền cần xử lý, trang chi tiết đặt khối kiểm tra điều kiện chính sách rõ ràng cạnh thông tin đề nghị, bắt buộc giải trình khi từ chối hoặc duyệt vượt chính sách và nút chuyển nhanh sang đề nghị chờ tiếp theo.
+  - *Bỏ:* duyệt nhanh một chạm ngay trên bảng dễ bỏ sót vi phạm chính sách và chuỗi duyệt nhiều tầng phức tạp; yêu cầu xem đầy đủ điều kiện "Đạt" / "Không đạt" ở trang chi tiết và ghi nhận mọi quyết định vào lịch sử.

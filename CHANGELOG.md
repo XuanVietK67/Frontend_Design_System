@@ -2,6 +2,17 @@
 
 Mọi thay đổi đáng chú ý của repo design system được ghi nhận tại đây theo định dạng [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/) và đánh phiên bản theo [Semantic Versioning](https://semver.org/).
 
+## [0.4.0] - 2026-12-14
+
+### Bổ sung
+
+- **Ba pattern mới cho `workspace` (#4):**
+  - `inbox` (`patterns/inbox`): hộp thư hội thoại 3 cột (danh sách, nội dung hội thoại, ngữ cảnh khách hàng), khung soạn thảo mở rộng được có chế độ ghi chú nội bộ, phân công, đóng/mở lại kèm hoàn tác, phím tắt một ký tự và điều hướng từng màn dưới `xl`.
+  - `calendar` (`patterns/calendar`): lịch xem tuần, tháng, danh sách bắt đầu từ thứ Hai, bật/tắt nhiều lịch phân màu kèm icon và nhãn chữ, xem giờ trống trong giờ làm việc, xem chi tiết trong `Sheet`, tạo và xóa sự kiện.
+  - `approval` (`patterns/approval-queue`, `patterns/approval-detail`): hàng đợi và trang chi tiết phê duyệt đề nghị chi kèm kiểm tra điều kiện chính sách ("Đạt" / "Không đạt"), lý do bắt buộc khi từ chối hoặc duyệt vượt chính sách và lịch sử quyết định.
+- **Token màu phân loại:** bổ sung 12 token `--ds-category-1..6` và `--ds-category-1..6-surface` cùng các cặp tương phản trong `core/tokens/contract.md`, ánh xạ `core/tokens/theme.css` và giá trị light/dark cho `systems/workspace/tokens.css`, `systems/_template/tokens.css`.
+- **Tiện ích và quy tắc:** bổ sung `formatTime` trong `core/lib/format.ts`, mở rộng `demoHref`/`demoParam` và mục điều hướng trong `DemoShell`, cập nhật `DS-WS-11`, bổ sung `DS-WS-18..21` cùng tài liệu liên quan.
+
 ## [0.3.0] - 2026-12-14
 
 ### Thay đổi

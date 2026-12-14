@@ -34,11 +34,12 @@ const timeFormatter = new Intl.DateTimeFormat(intlLocale, {
 
 const DATE_ONLY_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
-function toDate(value: Date | string): Date {
+/** Chuyển Date hoặc chuỗi ngày/giờ sang Date (chuỗi YYYY-MM-DD tính theo giờ địa phương). */
+export function parseLocalDate(value: Date | string): Date {
   if (value instanceof Date) return value;
-  const match = DATE_ONLY_RE.exec(value);
-  if (match) {
-    return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+  const dateOnly = DATE_ONLY_RE.exec(value);
+  if (dateOnly) {
+    return new Date(Number(dateOnly[1]), Number(dateOnly[2]) - 1, Number(dateOnly[3]));
   }
   return new Date(value);
 }
@@ -60,11 +61,16 @@ export function formatPercent(ratio: number, options?: { signed?: boolean }): st
 
 /** Định dạng ngày theo locale đã cài (chuỗi YYYY-MM-DD tính theo giờ địa phương). */
 export function formatDate(value: Date | string): string {
-  return dateFormatter.format(toDate(value));
+  return dateFormatter.format(parseLocalDate(value));
 }
 
 /** Định dạng ngày và giờ 24h theo locale đã cài. */
 export function formatDateTime(value: Date | string): string {
-  const date = toDate(value);
+  const date = parseLocalDate(value);
   return `${dateFormatter.format(date)} ${timeFormatter.format(date)}`;
+}
+
+/** Định dạng giờ phút 24h theo locale đã cài (ví dụ: 09:05). */
+export function formatTime(value: Date | string): string {
+  return timeFormatter.format(parseLocalDate(value));
 }

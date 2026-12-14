@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { formatDate, formatDateTime, formatNumber, formatPercent, formatVnd } from './format';
+import { formatDate, formatDateTime, formatNumber, formatPercent, formatTime, formatVnd } from './format';
 
 // Intl có thể dùng NBSP (160), NNBSP (8239) và dấu trừ U+2212 (8722); chuẩn hóa trước khi so.
 const SPECIAL_SPACES = [160, 8239].map((c) => String.fromCharCode(c));
@@ -53,6 +53,20 @@ describe('formatDate', () => {
 describe('formatDateTime', () => {
   it('dd/MM/yyyy HH:mm, 24 giờ', () => {
     expect(n(formatDateTime(new Date(2026, 11, 14, 9, 5)))).toBe('14/12/2026 09:05');
+  });
+});
+
+describe('formatTime', () => {
+  it('Date → HH:mm, 24 giờ', () => {
+    expect(n(formatTime(new Date(2026, 11, 14, 9, 5)))).toBe('09:05');
+  });
+
+  it('chuỗi YYYY-MM-DDTHH:mm theo giờ địa phương', () => {
+    expect(n(formatTime('2026-12-14T13:30'))).toBe('13:30');
+  });
+
+  it('nửa đêm là 00:00', () => {
+    expect(n(formatTime(new Date(2026, 11, 14, 0, 0)))).toBe('00:00');
   });
 });
 

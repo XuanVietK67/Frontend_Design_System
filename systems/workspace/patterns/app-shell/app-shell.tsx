@@ -1,6 +1,6 @@
 'use client';
 
-import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode, type Ref } from 'react';
 import {
   ChevronRight,
   LogOut,
@@ -83,6 +83,7 @@ export interface AppShellProps {
   onProfile?: () => void;
   onSignOut?: () => void;
   title: string;
+  headingRef?: Ref<HTMLHeadingElement>;
   subtitle?: ReactNode;
   actions?: ReactNode;
   children: ReactNode;
@@ -103,6 +104,7 @@ export function AppShell({
   onProfile,
   onSignOut,
   title,
+  headingRef,
   subtitle,
   actions,
   children,
@@ -405,7 +407,13 @@ export function AppShell({
         <main className="mx-auto w-full max-w-content min-w-0 flex-1 px-4 py-5 md:px-6">
           <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <div className="flex min-w-0 flex-wrap items-baseline gap-2.5">
-              <h1 className="text-xl font-semibold text-text md:text-2xl">{title}</h1>
+              <h1
+                ref={headingRef}
+                tabIndex={headingRef ? -1 : undefined}
+                className="rounded-sm text-xl font-semibold text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring md:text-2xl"
+              >
+                {title}
+              </h1>
               {subtitle}
             </div>
             {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}

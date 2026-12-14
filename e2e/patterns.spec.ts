@@ -62,6 +62,30 @@ const STATE_CASES: { stem: string; titles: Record<'empty' | 'error' | 'forbidden
       forbidden: 'Bạn không có quyền xem đơn hàng',
     },
   },
+  {
+    stem: 'inbox',
+    titles: {
+      empty: 'Chưa có hội thoại',
+      error: 'Không tải được hộp thư.',
+      forbidden: 'Bạn không có quyền xem hộp thư',
+    },
+  },
+  {
+    stem: 'calendar',
+    titles: {
+      empty: 'Chưa có sự kiện',
+      error: 'Không tải được lịch.',
+      forbidden: 'Bạn không có quyền xem lịch',
+    },
+  },
+  {
+    stem: 'approval-queue',
+    titles: {
+      empty: 'Không có đề nghị chờ duyệt',
+      error: 'Không tải được danh sách đề nghị.',
+      forbidden: 'Bạn không có quyền duyệt đề nghị chi',
+    },
+  },
 ];
 
 test.describe('trạng thái của pattern', () => {
@@ -93,6 +117,9 @@ test.describe('trạng thái của pattern', () => {
     'record-list': (page) => page.getByRole('table', { name: 'Danh sách khách hàng' }),
     'task-list': (page) => page.getByRole('heading', { level: 2, name: /^Cần làm \(/ }),
     'transaction-overview': (page) => page.getByRole('table', { name: 'Đơn hàng gần đây' }),
+    inbox: (page) => page.getByRole('heading', { level: 2, name: 'Danh sách hội thoại' }),
+    calendar: (page) => page.getByRole('region', { name: 'Lịch tuần' }),
+    'approval-queue': (page) => page.getByRole('table', { name: 'Danh sách đề nghị chi' }),
   };
   for (const { stem } of STATE_CASES) {
     test(`${stem} · error → "Thử lại" → có dữ liệu`, async ({ page }, testInfo) => {
@@ -525,6 +552,76 @@ const SCENES: Scene[] = [
       await page.getByRole('tab', { name: 'Bảng' }).click();
     },
     visible: (page) => page.getByRole('region', { name: 'Bảng công việc' }),
+  },
+  {
+    name: 'shortcuts',
+    stem: 'inbox',
+    onlyProject: 'desktop',
+    open: async (page) => {
+      await page.getByRole('button', { name: 'Phím tắt' }).click();
+    },
+    visible: (page) => page.getByRole('dialog', { name: 'Phím tắt' }),
+  },
+  {
+    name: 'compose-note-expanded',
+    stem: 'inbox',
+    onlyProject: 'desktop',
+    open: async (page) => {
+      await page.getByRole('tablist', { name: 'Loại tin' }).getByRole('tab', { name: 'Ghi chú nội bộ' }).click();
+      await page.getByRole('button', { name: 'Mở rộng khung soạn' }).click();
+    },
+    visible: (page) => page.getByRole('button', { name: 'Thu gọn khung soạn' }),
+  },
+  {
+    name: 'event-sheet',
+    stem: 'calendar',
+    onlyProject: 'desktop',
+    open: async (page) => {
+      await page.getByRole('region', { name: 'Lịch tuần' }).getByRole('button').first().click();
+    },
+    visible: (page) => page.getByRole('dialog').filter({ hasText: 'Chi tiết sự kiện' }),
+  },
+  {
+    name: 'create-dialog',
+    stem: 'calendar',
+    open: async (page) => {
+      await page.getByRole('button', { name: 'Tạo sự kiện' }).click();
+    },
+    visible: (page) => page.getByRole('dialog', { name: 'Tạo sự kiện' }),
+  },
+  {
+    name: 'month',
+    stem: 'calendar',
+    open: async (page) => {
+      await page.getByRole('tablist', { name: 'Chế độ xem' }).getByRole('tab', { name: 'Tháng' }).click();
+    },
+    visible: (page) => page.getByRole('region', { name: 'Lịch tháng' }),
+  },
+  {
+    name: 'list',
+    stem: 'calendar',
+    open: async (page) => {
+      await page.getByRole('tablist', { name: 'Chế độ xem' }).getByRole('tab', { name: 'Danh sách' }).click();
+    },
+    visible: (page) => page.getByRole('heading', { level: 3, name: 'Thứ Hai, 14/12/2026' }),
+  },
+  {
+    name: 'free-slots',
+    stem: 'calendar',
+    onlyProject: 'desktop',
+    open: async (page) => {
+      await page.getByRole('switch', { name: 'Hiện giờ trống' }).click();
+    },
+    visible: (page) => page.getByText('Trống 12:00–13:30').first(),
+  },
+  {
+    name: 'approve-error',
+    stem: 'approval-detail',
+    open: async (page) => {
+      await page.getByRole('button', { name: 'Duyệt', exact: true }).click();
+      await page.getByRole('dialog').getByRole('button', { name: 'Duyệt đề nghị', exact: true }).click();
+    },
+    visible: (page) => page.getByText('Nhập lý do duyệt ngoài chính sách').first(),
   },
 ];
 

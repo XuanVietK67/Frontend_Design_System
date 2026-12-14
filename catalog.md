@@ -19,7 +19,7 @@ Dành cho agent lập kế hoạch chọn đúng **một** design system và cá
 
 | Mã | Hợp với | Không dùng khi | Mật độ | Cần asset | Đặc tả |
 |---|---|---|---|---|---|
-| `workspace` | Người vận hành nội bộ (admin, CRM, vận hành, tài chính, công cụ dev). Có component core và 4 pattern | Khách hàng cuối, trang marketing, product lấy ảnh làm chủ đạo | `compact` mặc định + `comfortable` | Không cần asset riêng (icon `lucide-react`, font Inter tự host) | `systems/workspace/DESIGN.md` |
+| `workspace` | Người vận hành nội bộ (admin, CRM, vận hành, tài chính, công cụ dev). Có component core và 7 pattern | Khách hàng cuối, trang marketing, product lấy ảnh làm chủ đạo | `compact` mặc định + `comfortable` | Không cần asset riêng (icon `lucide-react`, font Inter tự host) | `systems/workspace/DESIGN.md` |
 
 ## Pattern dùng kèm
 
@@ -27,8 +27,11 @@ Dành cho agent lập kế hoạch chọn đúng **một** design system và cá
 |---|---|---|---|
 | Khung ứng dụng quản trị (thanh bên, header, bảng lệnh) | `app-shell` | `workspace` | `patterns/app-shell` |
 | Bản ghi có hồ sơ (khách hàng, công ty, nhà cung cấp) | `record` | `workspace` | `patterns/record-list`, `patterns/record-detail` |
-| Việc có người phụ trách, hạn, trạng thái (công việc, ticket, lịch hẹn nội bộ) | `task` | `workspace` | `patterns/task-list`, `patterns/task-detail` |
-| Khoản tiền có trạng thái (đơn hàng, hóa đơn, đề nghị chi) | `transaction` | `workspace` | `patterns/transaction-overview`, `patterns/transaction-detail` |
+| Việc có người phụ trách, hạn, trạng thái (công việc, đầu việc) | `task` | `workspace` | `patterns/task-list`, `patterns/task-detail` |
+| Khoản tiền có trạng thái (đơn hàng, hóa đơn, giao dịch) | `transaction` | `workspace` | `patterns/transaction-overview`, `patterns/transaction-detail` |
+| Hội thoại, ticket cần phản hồi và phân công | `inbox` | `workspace` | `patterns/inbox` |
+| Sự kiện có khung giờ (lịch hẹn, ca làm, lịch học) | `calendar` | `workspace` | `patterns/calendar` |
+| Yêu cầu cần người duyệt theo chính sách (đề nghị chi, nghỉ phép) | `approval` | `workspace` | `patterns/approval-queue`, `patterns/approval-detail` |
 
 ## Mã quy tắc DS
 
