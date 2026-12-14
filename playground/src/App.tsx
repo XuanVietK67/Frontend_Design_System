@@ -6,6 +6,7 @@ import {
   buildUrl,
   readStateFromUrl,
   writeStateToUrl,
+  type Density,
   type PlaygroundState,
   type Theme,
 } from './state';
@@ -16,7 +17,7 @@ export function App() {
   function updateState(patch: Partial<PlaygroundState>) {
     const next: PlaygroundState = { ...state, ...patch };
     setState(next);
-    applySystemAndTheme(next.system, next.theme);
+    applySystemAndTheme(next.system, next.theme, next.density);
     writeStateToUrl(next);
   }
 
@@ -71,6 +72,21 @@ export function App() {
               >
                 <option value="light">Sáng</option>
                 <option value="dark">Tối</option>
+              </select>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <label htmlFor="ds-density-select" className="text-sm text-text-muted">
+                Mật độ
+              </label>
+              <select
+                id="ds-density-select"
+                value={state.density}
+                onChange={(event) => updateState({ density: event.target.value as Density })}
+                className="h-control-sm rounded-md border border-border-strong bg-surface-raised px-2 text-sm text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+              >
+                <option value="compact">Gọn</option>
+                <option value="comfortable">Thoáng</option>
               </select>
             </div>
           </div>

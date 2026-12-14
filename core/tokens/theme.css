@@ -58,11 +58,13 @@
   --text-2xl--line-height: var(--ds-leading-2xl);
   --text-3xl: var(--ds-font-size-3xl);
   --text-3xl--line-height: var(--ds-leading-3xl);
+  --text-table: var(--ds-font-size-table);
 
   --spacing: var(--ds-spacing);
   --spacing-control-sm: var(--ds-control-h-sm);
   --spacing-control-md: var(--ds-control-h-md);
   --spacing-control-lg: var(--ds-control-h-lg);
+  --spacing-control-x: var(--ds-control-px);
   --spacing-row: var(--ds-row-h);
   --spacing-header: var(--ds-header-h);
   --spacing-sidebar: var(--ds-sidebar-w);

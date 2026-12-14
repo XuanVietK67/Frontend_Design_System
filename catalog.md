@@ -6,7 +6,7 @@ Bảng này giúp agent lập kế hoạch chọn đúng **một** design system
 
 | Mã system | Phù hợp với | Tông và mật độ | Đặc tả | Trạng thái |
 |---|---|---|---|---|
-| *(chưa có — bổ sung ở các issue tiếp theo)* | — | — | — | Đang chuẩn bị |
+| `workspace` | Admin, CRM, vận hành, tài chính, công cụ lập trình viên | Trung tính, một màu nhấn; compact mặc định + comfortable | `systems/workspace/DESIGN.md` | Có component core, pattern ở #3 |
 
 ## Pattern dùng kèm
 

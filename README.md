@@ -8,10 +8,11 @@ Kho lưu trữ tập trung các design system dùng cho đội agent xây dựng
 catalog.md                # Bảng chọn system và pattern cho từng bài toán sản phẩm
 core/
   RULES.md                # Quy tắc giao diện dùng chung (mã DS-CORE-xx)
+  lib/                    # Hàm tiện ích dùng chung (cn, chuẩn hóa tiếng Việt, phân trang)
   tokens/
     contract.md           # Hợp đồng semantic token bắt buộc cho mọi system
     theme.css             # Ánh xạ token --ds-* sang theme của Tailwind CSS v4
-  ui/                     # Component dùng chung giữa mọi system
+  ui/                     # Component dùng chung giữa mọi system (mỗi component một thư mục)
 systems/
   _template/              # Mẫu trung tính để sao chép khi tạo system mới
   <id>/
@@ -30,7 +31,7 @@ docs/references/          # Tài liệu tham khảo đầu vào
 ## Ngăn xếp công nghệ
 
 - Vite + React + TypeScript + Tailwind CSS v4 (nạp qua `@tailwindcss/vite`)
-- Thành phần nền tảng hướng tới Radix / shadcn/ui (bổ sung ở các issue tiếp theo)
+- Thành phần nền tảng: Radix UI (`radix-ui`), công thức shadcn/ui (`class-variance-authority`, `clsx`, `tailwind-merge`), `lucide-react`, `sonner`, `cmdk`, font `@fontsource-variable/inter`
 - Kiểm tra chất lượng: ESLint (kèm `eslint-plugin-jsx-a11y`), TypeScript, `check-ds` (`culori`), Vitest, Playwright + `@axe-core/playwright`
 
 ## Các lệnh chính
@@ -52,7 +53,7 @@ npm run test:e2e          # Chạy kiểm thử e2e + axe-core trên desktop và
 1. Sao chép thư mục mẫu `systems/_template/` thành `systems/<id>/` (chọn `<id>` ngắn gọn, chữ thường, không chứa tên thương hiệu).
 2. Điền `systems/<id>/analysis.md` để ghi lại phạm vi khảo sát, bố cục, ngôn ngữ thị giác rút ra và các yếu tố thương hiệu đã loại bỏ.
 3. Điền `systems/<id>/DESIGN.md` bằng ngôn ngữ trung tính, kèm các quy tắc riêng theo mã `DS-<MÃ>-xx`.
-4. Chỉnh sửa `systems/<id>/tokens.css`: định nghĩa đủ mọi token trong `core/tokens/contract.md` ở `:root` và mọi token theo theme ở `.dark`, đảm bảo toàn bộ cặp tương phản đạt chuẩn WCAG AA.
+4. Chỉnh sửa `systems/<id>/tokens.css`: định nghĩa đủ mọi token trong `core/tokens/contract.md` ở `:root` và mọi token theo theme ở `.dark`, đảm bảo toàn bộ cặp tương phản đạt chuẩn WCAG AA. Nếu system hỗ trợ hai mật độ, thêm khối `[data-density="comfortable"]` ngay sau `:root` để ghi đè đủ 6 token nhóm `density` (tùy chọn).
 5. Nếu có pattern riêng, đặt trong `systems/<id>/patterns/` kèm file `*.demo.tsx` (export `title` và component mặc định) để Playground tự nạp.
 6. Cập nhật `catalog.md` để bổ sung dòng cho system và các pattern mới.
 7. Chạy đầy đủ kiểm tra (`npm run lint`, `npm run typecheck`, `npm run check-ds`, `npm test`, `npm run build`, `npm run test:e2e`) trước khi mở PR.

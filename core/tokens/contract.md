@@ -74,6 +74,8 @@ Mọi design system trong `systems/<id>/tokens.css` phải định nghĩa đầy
 | `--ds-control-h-md` | density | không | Chiều cao điều khiển mặc định |
 | `--ds-control-h-lg` | density | không | Chiều cao điều khiển lớn |
 | `--ds-row-h` | density | không | Chiều cao dòng bảng và danh sách |
+| `--ds-control-px` | density | không | Đệm ngang điều khiển (Input, Textarea, Select, Combobox, Button md, ô bảng) |
+| `--ds-font-size-table` | density | không | Cỡ chữ ô bảng dữ liệu |
 | `--ds-content-max-w` | layout | không | Chiều rộng tối đa vùng nội dung |
 | `--ds-header-h` | layout | không | Chiều cao thanh tiêu đề |
 | `--ds-sidebar-w` | layout | không | Chiều rộng thanh điều hướng bên |
@@ -124,3 +126,11 @@ Mọi design system trong `systems/<id>/tokens.css` phải định nghĩa đầy
 | `--ds-focus-ring` | `--ds-surface-raised` | 3 |
 | `--ds-focus-ring` | `--ds-surface-muted` | 3 |
 | `--ds-action-primary` | `--ds-surface` | 3 |
+
+## Mật độ
+
+- `:root` là mật độ `compact` (mặc định).
+- System hỗ trợ hai mật độ định nghĩa lại mọi token nhóm `density` (`--ds-control-h-sm`, `--ds-control-h-md`, `--ds-control-h-lg`, `--ds-row-h`, `--ds-control-px`, `--ds-font-size-table`) trong khối `[data-density="comfortable"]`; system chỉ có một mật độ bỏ khối này.
+- Khối `[data-density="comfortable"]` đặt sau `:root` (cùng độ ưu tiên selector).
+- Đặt kèm khối `[data-density="compact"]` ngay sau khối `comfortable` (lặp lại 6 giá trị density của `:root`) để vùng `data-density="compact"` lồng trong trang `comfortable` lấy lại đúng giá trị compact.
+- Product đặt thuộc tính `data-density="compact"` hoặc `data-density="comfortable"` trên `<html>` hoặc trên một vùng giao diện cụ thể.

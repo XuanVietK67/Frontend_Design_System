@@ -4,6 +4,11 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, type TestInfo } from '@playwright/test';
 
 export type Theme = 'light' | 'dark';
+export type Density = 'compact' | 'comfortable';
+
+export const LONG_BUTTON = 'Xuất báo cáo doanh thu theo chi nhánh quý này';
+export const LONG_TAB = 'Lịch sử thay đổi và nhật ký hoạt động của khách hàng';
+export const LONG_TH = 'Ngày tạo đơn hàng gần nhất của khách hàng doanh nghiệp';
 
 export const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
@@ -20,6 +25,34 @@ export function listSystems(): string[] {
     .sort();
 }
 
+/** `['compact', 'comfortable']` khi tokens.css có khối `[data-density="comfortable"]`, ngược lại `['compact']`. */
+export function listDensities(system: string): Density[] {
+  const css = fs.readFileSync(path.join(root, 'systems', system, 'tokens.css'), 'utf8');
+  return /\[data-density="comfortable"\]/.test(css) ? ['compact', 'comfortable'] : ['compact'];
+}
+
+/** Đường dẫn ảnh: e2e/screenshots/<project>/<system>/<theme>/<density>/<name>.png */
+export function screenshotPath(
+  testInfo: TestInfo,
+  system: string,
+  theme: Theme,
+  density: Density,
+  name: string,
+): string {
+  const file = path.join(
+    root,
+    'e2e',
+    'screenshots',
+    testInfo.project.name,
+    system,
+    theme,
+    density,
+    `${name.replaceAll('/', '__')}.png`,
+  );
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  return file;
+}
+
 /** `tokens` + `ui/<stem>` cho `core/ui/**\/<stem>.demo.tsx` + `patterns/<stem>` của system. */
 export function listPlaygroundPages(system: string): string[] {
   const ui = fs.globSync('core/ui/**/*.demo.tsx', { cwd: root }).map((f) => `ui/${stemOf(f)}`);
@@ -32,9 +65,9 @@ export function listPlaygroundPages(system: string): string[] {
 export async function checkPlaygroundPage(
   page: Page,
   testInfo: TestInfo,
-  { system, theme, pageId }: { system: string; theme: Theme; pageId: string },
+  { system, theme, density, pageId }: { system: string; theme: Theme; density: Density; pageId: string },
 ): Promise<void> {
-  const params = new URLSearchParams({ system, theme, page: pageId });
+  const params = new URLSearchParams({ system, theme, density, page: pageId });
   await page.goto(`/?${params.toString()}`);
   await page.waitForSelector('html[data-ds-ready="true"]');
   await page.evaluate(() => document.fonts.ready);
@@ -47,24 +80,15 @@ export async function checkPlaygroundPage(
     impact: v.impact,
     targets: v.nodes.map((n) => n.target.join(' ')),
   }));
-  expect(summary, `axe: ${system} ${theme} ${pageId}`).toEqual([]);
+  expect(summary, `axe: ${system} ${theme} ${density} ${pageId}`).toEqual([]);
 
   // DS-CORE-40: không cuộn ngang trang.
   const width = await page.evaluate(() => ({
     scroll: document.documentElement.scrollWidth,
     inner: window.innerWidth,
   }));
-  expect(width.scroll, `cuộn ngang: ${system} ${theme} ${pageId}`).toBeLessThanOrEqual(width.inner);
+  expect(width.scroll, `cuộn ngang: ${system} ${theme} ${density} ${pageId}`).toBeLessThanOrEqual(width.inner);
 
-  const file = path.join(
-    root,
-    'e2e',
-    'screenshots',
-    testInfo.project.name,
-    system,
-    theme,
-    `${pageId.replaceAll('/', '__')}.png`,
-  );
-  fs.mkdirSync(path.dirname(file), { recursive: true });
+  const file = screenshotPath(testInfo, system, theme, density, pageId);
   await page.screenshot({ path: file, fullPage: true, animations: 'disabled' });
 }
