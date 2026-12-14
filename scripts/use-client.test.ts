@@ -27,6 +27,10 @@ const NEEDS_DIRECTIVE = [
   'core/ui/toast/toaster.tsx',
   'core/ui/tooltip/tooltip.tsx',
   'systems/workspace/patterns/app-shell/app-shell.tsx',
+  'systems/workspace/patterns/approval/approval-detail.tsx',
+  'systems/workspace/patterns/approval/approval-queue.tsx',
+  'systems/workspace/patterns/calendar/calendar.tsx',
+  'systems/workspace/patterns/inbox/inbox.tsx',
   'systems/workspace/patterns/record/record-detail.tsx',
   'systems/workspace/patterns/record/record-list.tsx',
   'systems/workspace/patterns/task/task-detail.tsx',
@@ -67,8 +71,8 @@ function hasDirective(rel: string): boolean {
 }
 
 describe('"use client"', () => {
-  it('danh sách cố định có 26 file và đều tồn tại', () => {
-    expect(NEEDS_DIRECTIVE).toHaveLength(26);
+  it('danh sách cố định có 30 file và đều tồn tại', () => {
+    expect(NEEDS_DIRECTIVE).toHaveLength(30);
     for (const rel of NEEDS_DIRECTIVE) expect(fs.existsSync(path.join(root, rel)), rel).toBe(true);
   });
 

@@ -43,6 +43,18 @@ Mọi design system trong `systems/<id>/tokens.css` phải định nghĩa đầy
 | `--ds-status-danger-surface` | color | có | Nền trạng thái lỗi |
 | `--ds-status-info` | color | có | Chữ và icon trạng thái thông tin |
 | `--ds-status-info-surface` | color | có | Nền trạng thái thông tin |
+| `--ds-category-1` | color | có | Màu phân loại: viền, icon, chấm màu của lịch và nhãn |
+| `--ds-category-1-surface` | color | có | Nền khối có màu phân loại, ví dụ sự kiện lịch |
+| `--ds-category-2` | color | có | Màu phân loại: viền, icon, chấm màu của lịch và nhãn |
+| `--ds-category-2-surface` | color | có | Nền khối có màu phân loại, ví dụ sự kiện lịch |
+| `--ds-category-3` | color | có | Màu phân loại: viền, icon, chấm màu của lịch và nhãn |
+| `--ds-category-3-surface` | color | có | Nền khối có màu phân loại, ví dụ sự kiện lịch |
+| `--ds-category-4` | color | có | Màu phân loại: viền, icon, chấm màu của lịch và nhãn |
+| `--ds-category-4-surface` | color | có | Nền khối có màu phân loại, ví dụ sự kiện lịch |
+| `--ds-category-5` | color | có | Màu phân loại: viền, icon, chấm màu của lịch và nhãn |
+| `--ds-category-5-surface` | color | có | Nền khối có màu phân loại, ví dụ sự kiện lịch |
+| `--ds-category-6` | color | có | Màu phân loại: viền, icon, chấm màu của lịch và nhãn |
+| `--ds-category-6-surface` | color | có | Nền khối có màu phân loại, ví dụ sự kiện lịch |
 | `--ds-font-sans` | type | không | Font chữ giao diện |
 | `--ds-font-mono` | type | không | Font chữ đơn cách (mã, số liệu) |
 | `--ds-font-size-xs` | type | không | Cỡ chữ rất nhỏ |
@@ -126,6 +138,30 @@ Mọi design system trong `systems/<id>/tokens.css` phải định nghĩa đầy
 | `--ds-focus-ring` | `--ds-surface-raised` | 3 |
 | `--ds-focus-ring` | `--ds-surface-muted` | 3 |
 | `--ds-action-primary` | `--ds-surface` | 3 |
+| `--ds-category-1` | `--ds-surface` | 3 |
+| `--ds-category-1` | `--ds-surface-raised` | 3 |
+| `--ds-category-1` | `--ds-category-1-surface` | 3 |
+| `--ds-text` | `--ds-category-1-surface` | 4.5 |
+| `--ds-category-2` | `--ds-surface` | 3 |
+| `--ds-category-2` | `--ds-surface-raised` | 3 |
+| `--ds-category-2` | `--ds-category-2-surface` | 3 |
+| `--ds-text` | `--ds-category-2-surface` | 4.5 |
+| `--ds-category-3` | `--ds-surface` | 3 |
+| `--ds-category-3` | `--ds-surface-raised` | 3 |
+| `--ds-category-3` | `--ds-category-3-surface` | 3 |
+| `--ds-text` | `--ds-category-3-surface` | 4.5 |
+| `--ds-category-4` | `--ds-surface` | 3 |
+| `--ds-category-4` | `--ds-surface-raised` | 3 |
+| `--ds-category-4` | `--ds-category-4-surface` | 3 |
+| `--ds-text` | `--ds-category-4-surface` | 4.5 |
+| `--ds-category-5` | `--ds-surface` | 3 |
+| `--ds-category-5` | `--ds-surface-raised` | 3 |
+| `--ds-category-5` | `--ds-category-5-surface` | 3 |
+| `--ds-text` | `--ds-category-5-surface` | 4.5 |
+| `--ds-category-6` | `--ds-surface` | 3 |
+| `--ds-category-6` | `--ds-surface-raised` | 3 |
+| `--ds-category-6` | `--ds-category-6-surface` | 3 |
+| `--ds-text` | `--ds-category-6-surface` | 4.5 |
 
 ## Mật độ
 

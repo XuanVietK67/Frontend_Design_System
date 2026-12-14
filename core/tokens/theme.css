@@ -41,6 +41,19 @@
   --color-status-info: var(--ds-status-info);
   --color-status-info-surface: var(--ds-status-info-surface);
 
+  --color-category-1: var(--ds-category-1);
+  --color-category-1-surface: var(--ds-category-1-surface);
+  --color-category-2: var(--ds-category-2);
+  --color-category-2-surface: var(--ds-category-2-surface);
+  --color-category-3: var(--ds-category-3);
+  --color-category-3-surface: var(--ds-category-3-surface);
+  --color-category-4: var(--ds-category-4);
+  --color-category-4-surface: var(--ds-category-4-surface);
+  --color-category-5: var(--ds-category-5);
+  --color-category-5-surface: var(--ds-category-5-surface);
+  --color-category-6: var(--ds-category-6);
+  --color-category-6-surface: var(--ds-category-6-surface);
+
   --font-sans: var(--ds-font-sans);
   --font-mono: var(--ds-font-mono);
 

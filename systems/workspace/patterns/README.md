@@ -1,6 +1,6 @@
 # Pattern của hệ thống `workspace` (`patterns/`)
 
-Thư mục này chứa 4 pattern theo đơn vị làm việc chính của ứng dụng quản trị nội bộ, xây dựng hoàn toàn từ `core/ui` và token trong `core/tokens/contract.md`.
+Thư mục này chứa 7 pattern theo đơn vị làm việc chính của ứng dụng quản trị nội bộ, xây dựng hoàn toàn từ `core/ui` và token trong `core/tokens/contract.md`.
 
 ## Danh sách pattern
 
@@ -10,6 +10,9 @@ Thư mục này chứa 4 pattern theo đơn vị làm việc chính của ứng 
 | `record` | Khách hàng, công ty, hồ sơ | `patterns/record-list`, `patterns/record-detail` |
 | `task` | Công việc, đầu việc theo trạng thái và người phụ trách | `patterns/task-list`, `patterns/task-detail` |
 | `transaction` | Đơn hàng, giao dịch, hóa đơn kèm số liệu và biểu đồ | `patterns/transaction-overview`, `patterns/transaction-detail` |
+| `inbox` | Hội thoại, ticket hỗ trợ đa kênh kèm ngữ cảnh khách hàng | `patterns/inbox` |
+| `calendar` | Lịch hẹn, ca làm, lịch học theo tuần, tháng và danh sách | `patterns/calendar` |
+| `approval` | Đề nghị chi, yêu cầu cần duyệt theo điều kiện chính sách | `patterns/approval-queue`, `patterns/approval-detail` |
 
 ## Quy ước tổ chức file
 
@@ -22,7 +25,7 @@ Thư mục này chứa 4 pattern theo đơn vị làm việc chính của ứng 
 2. **Helper demo dùng chung (`demo.ts`) và kiểu trạng thái (`status.ts`):**
    - `status.ts` định nghĩa `ViewStatus` dùng chung cho các pattern (được cài sang product); `demo.ts` chỉ dùng cho file `*.demo.tsx` và `DemoShell`.
    - `demoStatus()` đọc `?state=loading|empty|error|forbidden` (giá trị lạ về `ready`); nút "Thử lại" chuyển `loading` trong 600ms rồi về `ready`.
-   - `demoHref(page)` tạo liên kết `?system=workspace&theme=...&density=...&page=<page>` giữ nguyên chế độ sáng/tối và mật độ hiện tại.
+   - `demoHref(page, search?, extra?)` tạo liên kết `?system=workspace&theme=...&density=...&page=<page>` giữ nguyên chế độ sáng/tối và mật độ hiện tại (có thể ghép thêm tham số qua `extra`); `demoParam(name)` đọc tham số truy vấn trong demo.
 3. **Thư viện biểu đồ:**
    - Chỉ thư mục `transaction/` (cụ thể `revenue-chart.tsx`) được phép import Recharts; `core/ui` và các pattern khác không phụ thuộc Recharts.
 4. **Quy ước demo cho Playground và e2e:**

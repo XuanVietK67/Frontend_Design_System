@@ -62,6 +62,48 @@ export function listPlaygroundPages(system: string): string[] {
   return ['tokens', ...ui.sort(), ...patterns.sort()];
 }
 
+export const isDesktop = (info: TestInfo) => info.project.name === 'desktop';
+export const isMobile = (info: TestInfo) => info.project.name === 'mobile';
+
+/** Mở `?system=workspace&page=patterns/<stem>` và chờ DS sẵn sàng. */
+export async function gotoPattern(
+  page: Page,
+  stem: string,
+  {
+    theme = 'light',
+    density = 'compact',
+    extra,
+  }: { theme?: Theme; density?: Density; extra?: Record<string, string> } = {},
+): Promise<void> {
+  const params = new URLSearchParams({ system: 'workspace', theme, density, page: `patterns/${stem}`, ...extra });
+  await page.goto(`/?${params.toString()}`);
+  await page.waitForSelector('html[data-ds-ready="true"]');
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page.locator('h1').first()).toBeVisible();
+}
+
+/** axe với các tag của DS-CORE-30; `disable` tắt rule riêng cho Select, DropdownMenu. */
+export async function expectNoAxeViolations(page: Page, label: string, disable: string[] = []): Promise<void> {
+  const axe = new AxeBuilder({ page }).withTags(AXE_TAGS);
+  if (disable.length > 0) axe.disableRules(disable);
+  const results = await axe.analyze();
+  const summary = results.violations.map((v) => ({
+    id: v.id,
+    impact: v.impact,
+    targets: v.nodes.map((n) => n.target.join(' ')),
+  }));
+  expect(summary, `axe: ${label}`).toEqual([]);
+}
+
+/** Không cuộn ngang ở mức trang (DS-CORE-40). */
+export async function expectNoPageScroll(page: Page): Promise<void> {
+  const w = await page.evaluate(() => ({
+    scroll: document.documentElement.scrollWidth,
+    inner: window.innerWidth,
+  }));
+  expect(w.scroll).toBeLessThanOrEqual(w.inner);
+}
+
 export async function checkPlaygroundPage(
   page: Page,
   testInfo: TestInfo,

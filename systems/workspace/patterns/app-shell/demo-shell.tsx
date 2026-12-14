@@ -1,6 +1,9 @@
-import { useMemo, type ReactNode } from 'react';
+import { useMemo, type ReactNode, type Ref } from 'react';
 import {
+  Calendar,
   CheckSquare,
+  ClipboardCheck,
+  Inbox,
   LayoutGrid,
   Plus,
   ShoppingBag,
@@ -17,9 +20,17 @@ import {
 } from './app-shell';
 
 export interface DemoShellProps {
-  activeNavId: 'app-shell' | 'record' | 'task' | 'transaction';
+  activeNavId:
+    | 'app-shell'
+    | 'record'
+    | 'task'
+    | 'transaction'
+    | 'inbox'
+    | 'calendar'
+    | 'approval';
   breadcrumbs: AppShellBreadcrumb[];
   title: string;
+  headingRef?: Ref<HTMLHeadingElement>;
   subtitle?: ReactNode;
   actions?: ReactNode;
   onCreateCustomer?: () => void;
@@ -40,6 +51,7 @@ export function DemoShell({
   activeNavId,
   breadcrumbs,
   title,
+  headingRef,
   subtitle,
   actions,
   onCreateCustomer,
@@ -71,6 +83,24 @@ export function DemoShell({
         label: 'Đơn hàng',
         href: demoHref('patterns/transaction-overview'),
         icon: <ShoppingBag className="size-4" />,
+      },
+      {
+        id: 'inbox',
+        label: 'Hộp thư',
+        href: demoHref('patterns/inbox'),
+        icon: <Inbox className="size-4" />,
+      },
+      {
+        id: 'calendar',
+        label: 'Lịch',
+        href: demoHref('patterns/calendar'),
+        icon: <Calendar className="size-4" />,
+      },
+      {
+        id: 'approval',
+        label: 'Phê duyệt',
+        href: demoHref('patterns/approval-queue'),
+        icon: <ClipboardCheck className="size-4" />,
       },
     ],
     [],
@@ -108,6 +138,27 @@ export function DemoShell({
             icon: <ShoppingBag aria-hidden="true" />,
             keywords: ['don hang', 'giao dich', 'doanh thu'],
             onSelect: () => navigateDemo('patterns/transaction-overview'),
+          },
+          {
+            id: 'go-inbox',
+            label: 'Đi tới hộp thư',
+            icon: <Inbox aria-hidden="true" />,
+            keywords: ['hop thu', 'hoi thoai', 'tin nhan'],
+            onSelect: () => navigateDemo('patterns/inbox'),
+          },
+          {
+            id: 'go-calendar',
+            label: 'Đi tới lịch',
+            icon: <Calendar aria-hidden="true" />,
+            keywords: ['lich', 'su kien', 'lich hen'],
+            onSelect: () => navigateDemo('patterns/calendar'),
+          },
+          {
+            id: 'go-approval',
+            label: 'Đi tới phê duyệt',
+            icon: <ClipboardCheck aria-hidden="true" />,
+            keywords: ['phe duyet', 'de nghi chi', 'duyet'],
+            onSelect: () => navigateDemo('patterns/approval-queue'),
           },
         ],
       },
@@ -158,6 +209,7 @@ export function DemoShell({
         onProfile={() => toast.info('Đang mở hồ sơ tài khoản Trần Minh Quân')}
         onSignOut={() => toast.info('Đã đăng xuất phiên làm việc mẫu')}
         title={title}
+        headingRef={headingRef}
         subtitle={subtitle}
         actions={actions}
       >
