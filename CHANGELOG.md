@@ -2,6 +2,12 @@
 
 Mọi thay đổi đáng chú ý của repo design system được ghi nhận tại đây theo định dạng [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/) và đánh phiên bản theo [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-14
+
+### Thay đổi
+
+- AppShell: prop user tùy chọn (#15)
+
 ## [0.2.0] - 2026-12-14
 
 ### Bổ sung
