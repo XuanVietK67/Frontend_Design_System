@@ -69,6 +69,29 @@ test('workspace: font body bắt đầu bằng "Inter Variable" và có glyph ti
   expect(ok).toBe(true);
 });
 
+test('friendly: font body bắt đầu bằng "Plus Jakarta Sans Variable" và có glyph tiếng Việt (DS-CORE-51)', async ({ page }) => {
+  await open(page, '?system=friendly');
+  await page.evaluate(() => document.fonts.ready);
+  const family = await page.evaluate(() => getComputedStyle(document.body).fontFamily);
+  expect(family).toMatch(/^"?Plus Jakarta Sans Variable"?/);
+  const ok = await page.evaluate(() => document.fonts.check('16px "Plus Jakarta Sans Variable"', 'ắ ộ ữ'));
+  expect(ok).toBe(true);
+});
+
+test('friendly: --ds-control-h-sm tính ra ≥ 44px (DS-FR-01)', async ({ page }) => {
+  await open(page, '?system=friendly');
+  const h = await page.evaluate(() => {
+    const probe = document.createElement('div');
+    probe.style.height = 'var(--ds-control-h-sm)';
+    probe.style.position = 'absolute';
+    document.body.appendChild(probe);
+    const v = probe.getBoundingClientRect().height;
+    probe.remove();
+    return v;
+  });
+  expect(h).toBeGreaterThanOrEqual(44);
+});
+
 test('"Hệ thống" liệt kê đủ mọi system', async ({ page }) => {
   await open(page);
   const options = await page.getByLabel('Hệ thống').locator('option').allTextContents();

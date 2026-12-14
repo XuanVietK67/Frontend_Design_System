@@ -46,4 +46,31 @@ export const enMessages: Messages = {
     commandPlaceholder: 'Type a command or search…',
     commandEmpty: 'No matching commands.',
   },
+  carousel: {
+    previous: 'Previous',
+    next: 'Next',
+    status: (i: number, n: number) => `${i} / ${n}`,
+    roledescription: 'carousel',
+    slideRoledescription: 'slide',
+  },
+  datePicker: {
+    placeholder: 'Pick a date',
+    rangePlaceholder: 'Pick a date range',
+    dialogLabel: 'Choose date',
+  },
+  quantity: {
+    decrease: 'Decrease',
+    increase: 'Increase',
+  },
+  rating: {
+    score: (value: string | number, max: number) => `Rated ${value} out of ${max}`,
+    count: (n: number | string) => `${n} reviews`,
+    star: (n: number) => (Number(n) === 1 ? `${n} star` : `${n} stars`),
+  },
+  steps: {
+    completed: 'Completed',
+  },
+  imageCard: {
+    favorite: (title: string) => `Save ${title} to favorites`,
+  },
 };

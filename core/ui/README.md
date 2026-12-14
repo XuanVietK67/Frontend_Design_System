@@ -36,4 +36,5 @@ export default function ComponentDemo() {
 | Hành động | `button`, `icon-button` |
 | Biểu mẫu | `field`, `input`, `textarea`, `checkbox`, `radio`, `switch`, `select`, `combobox` |
 | Hiển thị & trạng thái | `badge`, `avatar`, `skeleton`, `empty-state`, `table`, `pagination` |
-| Điều hướng & lớp nổi | `tabs`, `tooltip`, `dropdown-menu`, `dialog` (kèm `alert-dialog`), `sheet`, `toast`, `command` |
+| Điều hướng & lớp nổi | `tabs`, `tooltip`, `dropdown-menu`, `dialog` (kèm `alert-dialog`), `sheet` (kèm bottom sheet `SheetContent side="bottom"`), `toast`, `command` |
+| Người dùng cuối | `image-card`, `carousel`, `date-picker`, `quantity-picker`, `rating`, `chip`, `steps`, `progress` |

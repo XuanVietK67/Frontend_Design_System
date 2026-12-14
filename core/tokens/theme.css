@@ -95,3 +95,7 @@
 
   --ease-standard: var(--ds-ease-standard);
 }
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+}

@@ -45,12 +45,40 @@ const VI_STRINGS: Record<string, string> = {
   'appShell.commandDescription': 'Tìm kiếm trang hoặc thực thi nhanh thao tác bằng bàn phím.',
   'appShell.commandPlaceholder': 'Nhập lệnh hoặc tìm kiếm…',
   'appShell.commandEmpty': 'Không tìm thấy lệnh phù hợp.',
+  'carousel.previous': 'Trước',
+  'carousel.next': 'Sau',
+  'carousel.roledescription': 'trình chiếu',
+  'carousel.slideRoledescription': 'mục',
+  'datePicker.placeholder': 'Chọn ngày',
+  'datePicker.rangePlaceholder': 'Chọn khoảng ngày',
+  'datePicker.dialogLabel': 'Chọn ngày',
+  'quantity.decrease': 'Giảm',
+  'quantity.increase': 'Tăng',
+  'steps.completed': 'Đã xong',
 };
+
+// Hàm nhiều đối số hoặc nhận số: lấy mẫu bằng giá trị thật thay vì 'x'.
+const SAMPLE_ARGS: Record<string, string[]> = {
+  'carousel.status': ['3', '5'],
+  'rating.score': ['4,86', '5'],
+  'rating.count': ['128'],
+  'rating.star': ['3'],
+};
+// en: aria-roledescription và bộ đếm (carousel, rating.count/star bắt đầu bằng số) không bắt đầu bằng chữ hoa.
+const NO_CAPITAL = new Set([
+  'carousel.status',
+  'carousel.roledescription',
+  'carousel.slideRoledescription',
+  'rating.count',
+  'rating.star',
+]);
 
 const VIETNAMESE = /[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/i;
 
-const call = (fn: Leaf, arg: string): string =>
-  typeof fn === 'function' ? (fn as unknown as (a: string) => string)(arg) : fn;
+const call = (fn: Leaf, arg: string, key?: string): string =>
+  typeof fn === 'function'
+    ? (fn as unknown as (...a: string[]) => string)(...((key && SAMPLE_ARGS[key]) || [arg]))
+    : fn;
 
 describe('core/i18n', () => {
   const vi = flatten(viMessages as unknown as Tree);
@@ -76,16 +104,30 @@ describe('core/i18n', () => {
     expect(call(en['appShell.navDescription'], 'Acme')).toBe('Move between the main sections of Acme.');
   });
 
+  it('hàm mới: carousel.status, rating.score, rating.count, rating.star, imageCard.favorite', () => {
+    expect(call(vi['carousel.status'], 'x', 'carousel.status')).toBe('3 / 5');
+    expect(call(en['carousel.status'], 'x', 'carousel.status')).toBe('3 / 5');
+    expect(call(vi['rating.score'], 'x', 'rating.score')).toBe('Điểm 4,86 trên 5');
+    expect(call(en['rating.score'], 'x', 'rating.score')).toBe('Rated 4,86 out of 5');
+    expect(call(vi['rating.count'], 'x', 'rating.count')).toBe('128 đánh giá');
+    expect(call(en['rating.count'], 'x', 'rating.count')).toBe('128 reviews');
+    expect(call(vi['rating.star'], 'x', 'rating.star')).toBe('3 sao');
+    expect(call(en['rating.star'], 'x', 'rating.star')).toBe('3 stars');
+    expect(call(vi['imageCard.favorite'], 'Nhà gỗ')).toBe('Lưu Nhà gỗ vào yêu thích');
+    expect(call(en['imageCard.favorite'], 'Cabin')).toBe('Save Cabin to favorites');
+  });
+
   it('en không chứa dấu tiếng Việt', () => {
     for (const [k, v] of Object.entries(en)) {
-      const text = call(v, 'Acme');
+      const text = call(v, 'Acme', k);
       expect(VIETNAMESE.test(text), `${k}: ${text}`).toBe(false);
     }
   });
 
   it('en viết hoa đầu câu: không có chữ hoa sau ký tự đầu (trừ đối số brand)', () => {
     for (const [k, v] of Object.entries(en)) {
-      const text = call(v, 'x');
+      const text = call(v, 'x', k);
+      if (NO_CAPITAL.has(k)) continue;
       expect(text[0], k).toMatch(/[A-Z]/);
       expect(/[A-Z]/.test(text.slice(1)), `${k}: ${text}`).toBe(false);
     }

@@ -2,6 +2,14 @@
 
 Mọi thay đổi đáng chú ý của repo design system được ghi nhận tại đây theo định dạng [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/) và đánh phiên bản theo [Semantic Versioning](https://semver.org/).
 
+## [0.5.0] - 2026-12-14
+
+### Bổ sung
+
+- **System `friendly` (#5):** hệ thống thiết kế cho ứng dụng người dùng cuối (đặt chỗ, dịch vụ, lập kế hoạch cá nhân, nội dung nhẹ) với một mật độ mobile-first (vùng chạm ≥ 44px, chữ cơ sở 16px), bảng màu trung tính ấm cùng màu nhấn tím mận và 6 tông pastel ấm, font `@fontsource-variable/plus-jakarta-sans`, đặc tả `systems/friendly/DESIGN.md` (`DS-FR-01..12`), `analysis.md` (có mục `Art direction`) và `patterns/README.md`.
+- **8 component dùng chung mới trong `core/ui` và mở rộng `Sheet`:** `image-card` (kèm `ImagePlaceholder`, `ImageCardSkeleton`), `carousel`, `date-picker` (kèm `Calendar`, `DateRangePicker`), `quantity-picker`, `rating` (kèm `RatingInput`), `chip` (`ChipGroup`, `Chip`), `steps`, `progress` và biến thể bottom sheet (`SheetContent side="bottom"`).
+- **Hạ tầng và i18n:** bổ sung `@utility scrollbar-none` trong `core/tokens/theme.css`, bộ khóa `vi`/`en` cho các component mới trong `core/i18n/`, cập nhật `catalog.md`, `README.md` và `core/ui/README.md`.
+
 ## [0.4.0] - 2026-12-14
 
 ### Bổ sung

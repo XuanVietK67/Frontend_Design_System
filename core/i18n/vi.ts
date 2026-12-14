@@ -44,6 +44,33 @@ export const viMessages = {
     commandPlaceholder: 'Nhập lệnh hoặc tìm kiếm…',
     commandEmpty: 'Không tìm thấy lệnh phù hợp.',
   },
+  carousel: {
+    previous: 'Trước',
+    next: 'Sau',
+    status: (i: number, n: number) => `${i} / ${n}`,
+    roledescription: 'trình chiếu',
+    slideRoledescription: 'mục',
+  },
+  datePicker: {
+    placeholder: 'Chọn ngày',
+    rangePlaceholder: 'Chọn khoảng ngày',
+    dialogLabel: 'Chọn ngày',
+  },
+  quantity: {
+    decrease: 'Giảm',
+    increase: 'Tăng',
+  },
+  rating: {
+    score: (value: string | number, max: number) => `Điểm ${value} trên ${max}`,
+    count: (n: number | string) => `${n} đánh giá`,
+    star: (n: number) => `${n} sao`,
+  },
+  steps: {
+    completed: 'Đã xong',
+  },
+  imageCard: {
+    favorite: (title: string) => `Lưu ${title} vào yêu thích`,
+  },
 };
 
 export type Messages = typeof viMessages;
