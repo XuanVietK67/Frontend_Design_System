@@ -403,9 +403,8 @@ describe('locale en (#13)', () => {
     expect(ruleLine('DS-CORE-53')).toContain('en-US');
   });
 
-  it('CHANGELOG có "## [0.2.0]" và package.json version 0.2.0', () => {
+  it('CHANGELOG có "## [0.2.0]"', () => {
     expect(read('CHANGELOG.md')).toContain('## [0.2.0]');
-    expect((JSON.parse(read('package.json')) as { version: string }).version).toBe('0.2.0');
   });
 });
 

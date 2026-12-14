@@ -79,7 +79,7 @@ export interface AppShellProps {
   activeNavId: string;
   breadcrumbs: AppShellBreadcrumb[];
   commandGroups: AppShellCommandGroup[];
-  user: AppShellUser;
+  user?: AppShellUser;
   onProfile?: () => void;
   onSignOut?: () => void;
   title: string;
@@ -367,36 +367,38 @@ export function AppShell({
               </TooltipContent>
             </Tooltip>
 
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button
-                  type="button"
-                  className={cn(
-                    'inline-flex min-h-control-sm min-w-control-sm cursor-pointer items-center justify-center rounded-full p-0.5',
-                    'transition-colors duration-(--ds-duration-fast) ease-standard hover:bg-surface-hover',
-                    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring',
-                  )}
-                >
-                  <Avatar name={user.name} size="sm" aria-hidden="true" />
-                  <span className="sr-only">{messages.appShell.account}</span>
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuLabel>
-                  <div className="text-sm font-medium text-text">{user.name}</div>
-                  {user.role && <div className="text-xs font-normal text-text-muted">{user.role}</div>}
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem onSelect={() => onProfile?.()}>
-                  <User aria-hidden="true" />
-                  {messages.appShell.profile}
-                </DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => onSignOut?.()}>
-                  <LogOut aria-hidden="true" />
-                  {messages.appShell.signOut}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            {user && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    type="button"
+                    className={cn(
+                      'inline-flex min-h-control-sm min-w-control-sm cursor-pointer items-center justify-center rounded-full p-0.5',
+                      'transition-colors duration-(--ds-duration-fast) ease-standard hover:bg-surface-hover',
+                      'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring',
+                    )}
+                  >
+                    <Avatar name={user.name} size="sm" aria-hidden="true" />
+                    <span className="sr-only">{messages.appShell.account}</span>
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuLabel>
+                    <div className="text-sm font-medium text-text">{user.name}</div>
+                    {user.role && <div className="text-xs font-normal text-text-muted">{user.role}</div>}
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onSelect={() => onProfile?.()}>
+                    <User aria-hidden="true" />
+                    {messages.appShell.profile}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => onSignOut?.()}>
+                    <LogOut aria-hidden="true" />
+                    {messages.appShell.signOut}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
           </div>
         </header>
 

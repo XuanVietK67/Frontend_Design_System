@@ -8,7 +8,7 @@
 ## Cấu thành
 
 - Thanh bên (`aside` + `<nav aria-label="Điều hướng chính">`) gồm tên sản phẩm, danh sách liên kết và nút thu gọn/mở rộng.
-- Header cố định (`<header>`) gồm nút mở menu di động, breadcrumb (`<nav aria-label="Đường dẫn">`), nút mở bảng lệnh và menu tài khoản (`Avatar` + `DropdownMenu`).
+- Header cố định (`<header>`) gồm nút mở menu di động, breadcrumb (`<nav aria-label="Đường dẫn">`), nút mở bảng lệnh và menu tài khoản (`Avatar` + `DropdownMenu`, chỉ hiện khi truyền prop `user`; prop `user` là tùy chọn, bỏ qua khi sản phẩm không có đăng nhập).
 - Bảng lệnh (`CommandDialog`) hỗ trợ lọc tiếng Việt không dấu (`viFilter`), nhóm "Điều hướng" và nhóm "Tạo mới".
 - Vùng nội dung chính (`<main>`) có thanh công cụ tùy chọn (`h1` + tối đa một nút `primary`) và nội dung trang.
 
