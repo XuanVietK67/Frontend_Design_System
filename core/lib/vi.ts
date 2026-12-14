@@ -1,3 +1,10 @@
+const viCollator = new Intl.Collator('vi', { numeric: true, sensitivity: 'base' });
+
+/** So sánh hai chuỗi tiếng Việt theo bảng chữ cái và giá trị số. */
+export function compareVi(a: string, b: string): number {
+  return viCollator.compare(a, b);
+}
+
 export function normalizeVi(value: string): string {
   return value
     .toLowerCase()

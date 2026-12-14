@@ -12,7 +12,7 @@ export default defineConfig({
   test: {
     environment: 'node',
     setupFiles: ['scripts/vitest.setup.ts'],
-    include: ['scripts/**/*.test.ts', 'core/**/*.test.{ts,tsx}'],
+    include: ['scripts/**/*.test.ts', 'core/**/*.test.{ts,tsx}', 'systems/**/*.test.{ts,tsx}'],
     exclude: ['**/node_modules/**', 'scripts/fixtures/**', 'dist/**'],
   },
 });
