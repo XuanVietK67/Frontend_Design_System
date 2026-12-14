@@ -1,6 +1,7 @@
 import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
 import path from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it } from 'vitest';
 
 type Finding = {
   rule: 'DS-CORE-01' | 'DS-CORE-02' | 'DS-CORE-03' | 'DS-CORE-04';
@@ -174,5 +175,104 @@ describe('CLI check-ds.mjs', () => {
     const r = cli('missing-token');
     expect(r.status).toBe(1);
     expect(r.stdout).toMatch(/systems\/demo\/tokens\.css(?::\d+)? DS-CORE-03 /);
+  });
+});
+
+describe('CLI check-ds.mjs: --scan và chế độ bản cài', () => {
+  const cacheBase = path.join(scriptsDir, '..', 'node_modules', '.cache', 'ds-test');
+  const made: string[] = [];
+
+  // Thư mục tạm nằm trong repo để `culori` resolve được từ bản chép của check-ds.mjs.
+  function mkTmp(): string {
+    fs.mkdirSync(cacheBase, { recursive: true });
+    const dir = fs.mkdtempSync(path.join(cacheBase, 'cds-'));
+    made.push(dir);
+    return dir;
+  }
+
+  afterAll(() => {
+    for (const d of made) fs.rmSync(d, { recursive: true, force: true });
+  });
+
+  const copy = (from: string, to: string) => fs.cpSync(from, to, { recursive: true });
+  const run = (cwd: string, args: string[], script = cliPath) =>
+    spawnSync(process.execPath, [script, ...args], { encoding: 'utf8', cwd });
+
+  it('--scan bắt hex trong file ngoài root, đường dẫn tương đối cwd', () => {
+    const tmp = mkTmp();
+    copy(fixture('ok'), path.join(tmp, 'ds'));
+    fs.mkdirSync(path.join(tmp, 'src'));
+    fs.writeFileSync(path.join(tmp, 'src', 'App.tsx'), 'export const a = "#ff0000";\n');
+
+    const r = run(tmp, ['ds', '--scan', 'src']);
+    expect(r.status).toBe(1);
+    expect(r.stdout).toMatch(/src\/App\.tsx:1 DS-CORE-01 /);
+  });
+
+  it('--scan trỏ vào thư mục chứa root: không báo trùng file trong root', () => {
+    const tmp = mkTmp();
+    const root = path.join(tmp, 'src', 'ds');
+    copy(fixture('color-literal'), root);
+
+    const plain = run(tmp, [root]);
+    const scanned = run(tmp, [root, '--scan', 'src']);
+    expect(plain.status).toBe(1);
+    expect(scanned.status).toBe(1);
+    const count = (s: string) => s.split('\n').filter((l) => /DS-CORE-0[12] /.test(l)).length;
+    expect(count(plain.stdout)).toBeGreaterThan(0);
+    expect(count(scanned.stdout)).toBe(count(plain.stdout));
+  });
+
+  it('--scan lặp được và đặt trước root vẫn parse đúng', () => {
+    const tmp = mkTmp();
+    copy(fixture('ok'), path.join(tmp, 'ds'));
+    fs.mkdirSync(path.join(tmp, 'a'));
+    fs.mkdirSync(path.join(tmp, 'b'));
+    fs.writeFileSync(path.join(tmp, 'a', 'x.tsx'), 'export const x = "#ff0000";\n');
+    fs.writeFileSync(path.join(tmp, 'b', 'y.tsx'), 'export const y = "p-[13px]";\n');
+
+    const r = run(tmp, ['--scan', 'a', '--scan', 'b', 'ds']);
+    expect(r.status).toBe(1);
+    expect(r.stdout).toMatch(/a\/x\.tsx:1 DS-CORE-01 /);
+    expect(r.stdout).toMatch(/b\/y\.tsx:1 DS-CORE-02 /);
+  });
+
+  // Dựng bản cài giả: <tmp>/src/design-system/{scripts,core,systems,design-system.json}.
+  function mkInstalled(): { tmp: string; script: string } {
+    const tmp = mkTmp();
+    const ds = path.join(tmp, 'src', 'design-system');
+    copy(fixture('ok'), ds);
+    fs.rmSync(path.join(ds, 'playground'), { recursive: true, force: true });
+    fs.mkdirSync(path.join(ds, 'scripts'), { recursive: true });
+    fs.copyFileSync(cliPath, path.join(ds, 'scripts', 'check-ds.mjs'));
+    fs.copyFileSync(path.join(scriptsDir, 'contract.mjs'), path.join(ds, 'scripts', 'contract.mjs'));
+    fs.writeFileSync(path.join(ds, 'design-system.json'), '{ "system": "alpha" }\n');
+    return { tmp, script: path.join(ds, 'scripts', 'check-ds.mjs') };
+  }
+
+  it('bản cài sạch, chạy không tham số: exit 0 và in "check-ds: OK"', () => {
+    const { tmp, script } = mkInstalled();
+    fs.writeFileSync(path.join(tmp, 'src', 'App.tsx'), 'export const App = () => null;\n');
+    const r = run(tmp, [], script);
+    expect(r.stdout).toContain('check-ds: OK');
+    expect(r.status).toBe(0);
+  });
+
+  it('bản cài: bắt lỗi trong <tmp>/src/App.tsx, exit 1, đường dẫn tương đối cwd', () => {
+    const { tmp, script } = mkInstalled();
+    fs.writeFileSync(path.join(tmp, 'src', 'App.tsx'), 'export const c = "#ff0000";\n');
+    const r = run(tmp, [], script);
+    expect(r.status).toBe(1);
+    expect(r.stdout).toMatch(/src\/App\.tsx:1 DS-CORE-01 /);
+  });
+
+  it('bản cài: file lỗi trong src/design-system chỉ báo một lần', () => {
+    const { tmp, script } = mkInstalled();
+    const bad = path.join(tmp, 'src', 'design-system', 'core', 'ui', 'bad.tsx');
+    fs.writeFileSync(bad, 'export const c = "#ff0000";\n');
+    const r = run(tmp, [], script);
+    expect(r.status).toBe(1);
+    const hits = r.stdout.split('\n').filter((l) => /bad\.tsx:1 DS-CORE-01 /.test(l));
+    expect(hits).toHaveLength(1);
   });
 });

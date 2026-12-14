@@ -1,3 +1,5 @@
+'use client';
+
 import { toast as sonnerToast, type ExternalToast } from 'sonner';
 
 export const ACTION_TOAST_DURATION = 10_000;

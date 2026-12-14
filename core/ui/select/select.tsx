@@ -1,3 +1,5 @@
+'use client';
+
 import { useCallback, useEffect, useRef, type ComponentProps } from 'react';
 import { Check, ChevronDown, ChevronUp } from 'lucide-react';
 import { Select as SelectPrimitive } from 'radix-ui';

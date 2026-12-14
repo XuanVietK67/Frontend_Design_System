@@ -5,7 +5,7 @@ import {
   SAMPLE_CUSTOMERS,
   SAMPLE_CUSTOMER_ACTIVITIES,
   SAMPLE_CUSTOMER_ORDERS,
-} from './data';
+} from './demo-data';
 import { RecordDetail } from './record-detail';
 import type { Customer } from './record-utils';
 

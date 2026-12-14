@@ -35,6 +35,10 @@ jobs:
       - name: Build playground
         run: npm run build
 
+      - name: Kiểm thử cài đặt vào product mẫu
+        timeout-minutes: 15
+        run: npm run test:install
+
       - name: Cài đặt Chromium cho Playwright
         run: npx playwright install --with-deps chromium
 

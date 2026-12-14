@@ -19,7 +19,7 @@ import {
   SAMPLE_ORDERS,
   SAMPLE_OVERVIEW_METRICS,
   SAMPLE_REVENUE_SERIES,
-} from './data';
+} from './demo-data';
 import { TransactionOverview } from './transaction-overview';
 import type { Order } from './transaction-utils';
 

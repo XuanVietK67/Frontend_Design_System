@@ -9,6 +9,7 @@ Mọi giao diện, component và pattern trong repo và các sản phẩm dùng 
 - **DS-CORE-03** Mỗi `systems/*/tokens.css` phải định nghĩa mọi token contract trong `:root`; mọi token đánh dấu "theo theme" phải định nghĩa lại trong `.dark`. Kiểm bằng: check-ds.
 - **DS-CORE-04** Mọi cặp tương phản trong contract phải đạt ngưỡng (4.5:1 cho chữ thường; 3:1 cho chữ lớn, viền điều khiển, focus ring) ở cả light và dark; màu trong cặp không được trong suốt. Kiểm bằng: check-ds.
 - **DS-CORE-05** Dùng lại component có sẵn trong `core/ui` trước khi viết mới; component mới đưa vào `core/ui` phải kèm trang demo trên playground. Kiểm bằng: review.
+- **DS-CORE-06** Trong product, không sửa file trong `src/design-system/`; cần đổi thì sửa ở repo design system rồi chạy lại `install-ds` (file đã sửa bị báo xung đột và không được cập nhật). Kiểm bằng: review.
 
 ## Trạng thái dữ liệu
 

@@ -1,3 +1,5 @@
+'use client';
+
 import { AlertCircle, AlertTriangle, CheckCircle2, Info, Loader2 } from 'lucide-react';
 import { Toaster as SonnerToaster, type ToasterProps as SonnerToasterProps } from 'sonner';
 import { cn } from '@core/lib/utils';

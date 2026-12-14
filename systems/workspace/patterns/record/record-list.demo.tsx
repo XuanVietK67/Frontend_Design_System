@@ -15,7 +15,7 @@ import { Input } from '@core/ui/input/input';
 import { toast } from '@core/ui/toast/toast';
 import { DemoShell } from '../app-shell/demo-shell';
 import { DEMO_RETRY_MS, demoHref, demoStatus, type DemoStatus } from '../demo';
-import { SAMPLE_CUSTOMERS } from './data';
+import { SAMPLE_CUSTOMERS } from './demo-data';
 import { RecordList } from './record-list';
 import { isValidPhone, type Customer } from './record-utils';
 

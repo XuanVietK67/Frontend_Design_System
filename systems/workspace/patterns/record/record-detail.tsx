@@ -1,3 +1,5 @@
+'use client';
+
 import { useRef, useState, type FormEvent } from 'react';
 import { MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
 import { formatDate, formatDateTime, formatNumber, formatVnd } from '@core/lib/format';

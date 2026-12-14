@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
@@ -37,7 +39,7 @@ import { Skeleton } from '@core/ui/skeleton/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@core/ui/tabs/tabs';
 import { toast } from '@core/ui/toast/toast';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@core/ui/tooltip/tooltip';
-import type { DemoStatus } from '../demo';
+import type { ViewStatus } from '../status';
 import {
   PRIORITY_LABEL,
   PRIORITY_ORDER,
@@ -57,7 +59,7 @@ import {
 
 export interface TaskListProps {
   tasks: Task[];
-  status: DemoStatus;
+  status: ViewStatus;
   detailHref: (taskId: string) => string;
   overviewHref: string;
   onRetry?: () => void;

@@ -1,3 +1,5 @@
+'use client';
+
 import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   ChevronRight,

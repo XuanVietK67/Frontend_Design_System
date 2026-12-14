@@ -1,3 +1,5 @@
+'use client';
+
 import {
   useEffect,
   useId,
@@ -57,7 +59,7 @@ import {
   TableRow,
 } from '@core/ui/table/table';
 import { toast } from '@core/ui/toast/toast';
-import type { DemoStatus } from '../demo';
+import type { ViewStatus } from '../status';
 import {
   CUSTOMER_STATUS_LABEL,
   CUSTOMER_STATUS_VARIANT,
@@ -70,7 +72,7 @@ import {
 
 export interface RecordListProps {
   customers: Customer[];
-  status: DemoStatus;
+  status: ViewStatus;
   detailHref: (customerId: string) => string;
   overviewHref: string;
   onRetry?: () => void;
