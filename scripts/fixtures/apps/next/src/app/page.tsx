@@ -19,11 +19,13 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../design-system/core/ui/tabs/tabs';
 import { tabsListVariants } from '../design-system/core/ui/tabs/tabs-variants';
 import { Records } from './records';
+import { Shell } from './shell';
 
 export default function Home() {
   // Gọi ở server: chứng minh tabs-variants.ts không còn kéo createContext.
   const tabsListClass = tabsListVariants();
   return (
+    <Shell>
     <main className="p-6">
       <h1 className="text-2xl font-semibold" data-tabs-class={tabsListClass}>
         Khách hàng
@@ -63,5 +65,6 @@ export default function Home() {
         <TabsContent value="board">Bảng</TabsContent>
       </Tabs>
     </main>
+    </Shell>
   );
 }

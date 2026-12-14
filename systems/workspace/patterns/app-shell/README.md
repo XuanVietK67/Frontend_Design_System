@@ -27,7 +27,7 @@
 
 - Trạng thái liên kết hiện tại đánh dấu bằng `aria-current="page"` và nền `bg-surface-selected`.
 - Thanh bên có hai trạng thái hiển thị: mở rộng (`w-sidebar`) và thu gọn (`w-14`).
-- Bảng lệnh có trạng thái rỗng ("Không tìm thấy lệnh phù hợp.") khi từ khóa không khớp lệnh nào.
+- Bảng lệnh có trạng thái rỗng theo locale đã cài khi từ khóa không khớp lệnh nào.
 
 ## A11y
 

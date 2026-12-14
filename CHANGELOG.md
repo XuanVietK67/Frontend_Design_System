@@ -2,6 +2,17 @@
 
 Mọi thay đổi đáng chú ý của repo design system được ghi nhận tại đây theo định dạng [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/) và đánh phiên bản theo [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-12-14
+
+### Bổ sung
+
+- **Hỗ trợ locale `en` (#13):**
+  - Thêm từ điển chuỗi giao diện `core/i18n/vi.ts`, `core/i18n/en.ts` và module hằng số `core/i18n/locale.ts` (không dùng React context, render được trong Server Component).
+  - Thêm cờ `--locale en|vi` (mặc định `vi`) và trường `locale` trong `design-system.json` cho `scripts/install-ds.mjs`; giữ nguyên locale khi chạy lại không truyền `--locale`, tương thích ngược manifest `0.1.0`.
+  - Chuyển nhãn mặc định của `Pagination`, `Combobox`, `Command`, `Dialog`, `Sheet`, `Toaster` và `AppShell` sang `core/i18n/locale.ts` (các prop nhãn hiện có vẫn ghi đè được).
+  - Cập nhật `formatNumber`, `formatPercent`, `formatDate`, `formatDateTime` trong `core/lib/format.ts` theo `intlLocale` (`vi-VN` hoặc `en-US`); `formatVnd` giữ nguyên `vi-VN`.
+  - Cập nhật `DS-CORE-50`, `DS-CORE-51`, `DS-CORE-53` trong `core/RULES.md`, cùng `catalog.md`, `docs/agent-guide.md`, `README.md` và tài liệu component liên quan.
+
 ## [0.1.0] - 2026-12-14
 
 ### Bổ sung

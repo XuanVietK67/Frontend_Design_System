@@ -3,6 +3,7 @@
 import type { ComponentProps } from 'react';
 import { X } from 'lucide-react';
 import { Dialog as DialogPrimitive } from 'radix-ui';
+import { messages } from '@core/i18n/locale';
 import { cn } from '@core/lib/utils';
 import { IconButton } from '@core/ui/icon-button/icon-button';
 import { dialogContentVariants, type DialogContentVariantProps } from './dialog-variants';
@@ -34,7 +35,7 @@ export function DialogContent({
   className,
   size = 'md',
   showCloseButton = true,
-  closeLabel = 'Đóng',
+  closeLabel = messages.dialog.close,
   children,
   ...props
 }: DialogContentProps) {

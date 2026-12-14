@@ -2,6 +2,7 @@
 
 import { AlertCircle, AlertTriangle, CheckCircle2, Info, Loader2 } from 'lucide-react';
 import { Toaster as SonnerToaster, type ToasterProps as SonnerToasterProps } from 'sonner';
+import { messages } from '@core/i18n/locale';
 import { cn } from '@core/lib/utils';
 
 export type ToasterProps = SonnerToasterProps;
@@ -42,7 +43,7 @@ const DEFAULT_TOAST_CLASSNAMES: NonNullable<
 };
 
 export function Toaster({
-  containerAriaLabel = 'Thông báo',
+  containerAriaLabel = messages.toast.region,
   position = 'bottom-right',
   toastOptions,
   icons,
@@ -82,7 +83,7 @@ export function Toaster({
         ...icons,
       }}
       toastOptions={{
-        closeButtonAriaLabel: 'Đóng thông báo',
+        closeButtonAriaLabel: messages.toast.close,
         ...toastOptions,
         unstyled: true,
         classNames: {

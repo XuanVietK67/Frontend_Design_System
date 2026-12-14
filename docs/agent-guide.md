@@ -14,17 +14,18 @@ Tài liệu này mô tả cách từng bước trong quy trình đội agent dù
 1. Cập nhật repo DS: `git -C <repo-ds> pull`.
 2. Cài system vào product repo:
    ```bash
-   node <repo-ds>/scripts/install-ds.mjs <system> <thư-mục-product> [--patterns a,b]
+   node <repo-ds>/scripts/install-ds.mjs <system> <thư-mục-product> [--patterns a,b] [--locale en|vi]
    ```
    - `--patterns a,b` (hoặc `--patterns=a,b`) nhận danh sách mã pattern cách nhau bởi dấu phẩy; `--patterns ""` để không cài pattern nào; bỏ `--patterns` ở lần đầu = không cài pattern.
-   - Mã thoát CLI: `0` thành công, `1` xung đột file, `2` lỗi tham số (system/pattern không hợp lệ, `_template`, hoặc cài khác system đã có).
+   - `--locale en|vi` (hoặc `--locale=en|vi`, mặc định `vi`) sinh `core/i18n/locale.ts` cho nhãn mặc định của component và định dạng `Intl`; product có nội dung tiếng Anh chọn `--locale en`.
+   - Mã thoát CLI: `0` thành công, `1` xung đột file, `2` lỗi tham số (system/pattern/locale không hợp lệ, `_template`, hoặc cài khác system đã có).
    - Script không tự chạy `npm` và không sửa `package.json` của product.
 3. Cài các gói mà bản cài cần theo `dependencies` và `devDependencies` trong `src/design-system/design-system.json`: chạy đúng 2 lệnh `npm install "<gói>@<range>" ...` và `npm install -D "<gói>@<range>"` mà script in ra (giữ đúng range phiên bản từ manifest để tránh nâng major ngoài ý muốn; `recharts` chỉ xuất hiện khi cài `transaction`, `devDependencies` gồm `culori` cho `check-ds.mjs`).
 4. Áp dụng đúng các dòng tích hợp theo framework do `install-ds.mjs` in ra:
    - **Vite:** trong `src/index.css` sau `@import "tailwindcss";` thêm `@import "./design-system/styles.css";`; trong `src/main.tsx` thêm `import './design-system/systems/<id>/fonts';`
    - **Next:** trong `src/app/globals.css` sau `@import "tailwindcss";` thêm `@import "../design-system/styles.css";`; trong `src/app/layout.tsx` thêm `import '../design-system/systems/<id>/fonts';`
    - Trong `package.json` `scripts` thêm: `"check-ds": "node src/design-system/scripts/check-ds.mjs"`
-5. Khai báo `<html lang="vi">` (DS-CORE-51) và xóa CSS mặc định của scaffold (`create-vite`, `create-next-app` thường chứa màu hex, `rgba` làm `check-ds` báo lỗi `DS-CORE-01`).
+5. Khai báo `<html lang={locale}>` (nhập `locale` từ `src/design-system/core/i18n/locale.ts`, DS-CORE-51) và xóa CSS mặc định của scaffold (`create-vite`, `create-next-app` thường chứa màu hex, `rgba` làm `check-ds` báo lỗi `DS-CORE-01`).
 6. Khi viết brief cho các bước sau: chỉ trích **nguyên câu** các quy tắc theo mã (`DS-CORE-xx`, `DS-WS-xx`) mà issue chạm, kèm đường dẫn `src/design-system/systems/<id>/DESIGN.md` — không dán cả file `RULES.md` hay `DESIGN.md`.
 
 ## Tests
@@ -52,8 +53,8 @@ Tài liệu này mô tả cách từng bước trong quy trình đội agent dù
   ```bash
   node <repo-ds>/scripts/install-ds.mjs <system> <thư-mục-product>
   ```
-- Khi chạy lại mà bỏ `--patterns`, script giữ nguyên danh sách `patterns` trong `src/design-system/design-system.json`. Truyền `--patterns ...` để thêm/bớt pattern, hoặc `--patterns ""` để gỡ hết pattern.
-- Manifest `src/design-system/design-system.json` lưu 7 trường theo thứ tự khóa: `commit`, `dependencies`, `devDependencies`, `files`, `patterns`, `system`, `version`. Kiểm tra xem `dependencies`/`devDependencies` có thay đổi để chạy lại `npm install`.
+- Khi chạy lại mà bỏ `--patterns` hoặc `--locale`, script giữ nguyên `patterns` và `locale` trong `src/design-system/design-system.json` (manifest v0.1.0 chưa có `locale` được hiểu là `vi`). Truyền `--patterns ...` để thêm/bớt pattern, `--patterns ""` để gỡ hết pattern, hoặc `--locale en|vi` để đổi locale.
+- Manifest `src/design-system/design-system.json` lưu 8 trường theo thứ tự khóa: `commit`, `dependencies`, `devDependencies`, `files`, `locale`, `patterns`, `system`, `version`. Kiểm tra xem `dependencies`/`devDependencies` có thay đổi để chạy lại `npm install`.
 - Script kiểm tra toàn bộ rồi mới ghi (tất cả hoặc không). Nếu có file bị sửa tay (`modified`) hoặc trùng đường dẫn chưa có trong manifest (`untracked`), script thoát với mã `1`, in từng `<đường-dẫn> — <lý-do>`, không ghi/xóa file nào và không đổi manifest. Cách xử lý: hoàn tác sửa đổi hoặc xóa file xung đột để nhận bản chuẩn từ DS (`DS-CORE-06`), rồi chạy lại lệnh cài.
 
 ## Đồng bộ artifact
@@ -70,7 +71,7 @@ Tài liệu này mô tả cách từng bước trong quy trình đội agent dù
 ## Quy ước dùng Design System
 
 - **Plan:** Đọc `<repo-ds>/catalog.md`, trả lời 3 câu hỏi chọn để chốt 1 system và danh sách pattern; nếu chưa có system phù hợp thì dừng và hỏi user. Ghi system, pattern và các mã `DS-CORE-xx`/`DS-WS-xx` liên quan vào plan.
-- **Set up:** Chạy `git -C <repo-ds> pull` và `node <repo-ds>/scripts/install-ds.mjs <system> . [--patterns ...]`, cài `dependencies`/`devDependencies` theo `src/design-system/design-system.json`, làm 3 bước tích hợp script in ra, đặt `<html lang="vi">` và xóa CSS màu mặc định của scaffold. Thêm `npm run check-ds` vào danh sách checks bắt buộc. Trong brief, chỉ trích nguyên câu các mã DS mà issue chạm kèm đường dẫn `src/design-system/systems/<id>/DESIGN.md`.
+- **Set up:** Chạy `git -C <repo-ds> pull` và `node <repo-ds>/scripts/install-ds.mjs <system> . [--patterns ...] [--locale en|vi]` (product nội dung tiếng Anh chọn `--locale en`), cài `dependencies`/`devDependencies` theo `src/design-system/design-system.json`, làm 3 bước tích hợp script in ra, đặt `<html lang={locale}>` từ `src/design-system/core/i18n/locale.ts` và xóa CSS màu mặc định của scaffold. Thêm `npm run check-ds` vào danh sách checks bắt buộc. Trong brief, chỉ trích nguyên câu các mã DS mà issue chạm kèm đường dẫn `src/design-system/systems/<id>/DESIGN.md`.
 - **Implement:** Ưu tiên dùng `src/design-system/core/ui/` và pattern đã cài (`DS-CORE-05`), không sửa file trong `src/design-system/` (`DS-CORE-06`), chạy `npm run check-ds` trước khi xong.
 - **Review:** Trích đúng mã `DS-CORE-xx`/`DS-WS-xx` cho mọi finding giao diện và dán dòng tổng của `npm run check-ds` vào báo cáo.
 ```

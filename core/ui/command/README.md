@@ -7,8 +7,8 @@
 
 ## Props
 
-- `Command`: nhận props của `cmdk`, mặc định `filter={viFilter}` (lọc tiếng Việt không dấu) và `label="Bảng lệnh"`.
-- `CommandDialog`: nhận props của `Dialog`, thêm `title?: string` (mặc định `'Bảng lệnh'`), `description?: string`, `showCloseButton?: boolean`.
+- `Command`: nhận props của `cmdk`, mặc định `filter={viFilter}` (lọc tiếng Việt không dấu) và `label` theo locale đã cài.
+- `CommandDialog`: nhận props của `Dialog`, thêm `title?: string` và `description?: string` (mặc định theo locale đã cài), `showCloseButton?: boolean`.
 - `CommandInput`, `CommandList`, `CommandEmpty`, `CommandGroup`, `CommandItem`, `CommandSeparator`, `CommandShortcut`.
 
 ## A11y

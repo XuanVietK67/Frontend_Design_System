@@ -38,7 +38,7 @@ Dành cho agent lập kế hoạch chọn đúng **một** design system và cá
 ## Cài đặt vào product
 
 ```bash
-node <repo-ds>/scripts/install-ds.mjs <system> <product> --patterns app-shell,record
+node <repo-ds>/scripts/install-ds.mjs <system> <product> --patterns app-shell,record [--locale en|vi]
 ```
 
-Bỏ `--patterns` ở lần đầu nếu chỉ cần `core/ui` và tokens. Xem quy trình đầy đủ cho từng bước tại `docs/agent-guide.md`.
+Bỏ `--patterns` ở lần đầu nếu chỉ cần `core/ui` và tokens. Mặc định `--locale vi`; product có nội dung tiếng Anh chọn `--locale en`. Xem quy trình đầy đủ cho từng bước tại `docs/agent-guide.md`.

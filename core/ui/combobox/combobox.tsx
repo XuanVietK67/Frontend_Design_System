@@ -3,6 +3,7 @@
 import { useId, useState } from 'react';
 import { Check, ChevronsUpDown } from 'lucide-react';
 import { Popover as PopoverPrimitive } from 'radix-ui';
+import { messages } from '@core/i18n/locale';
 import { cn } from '@core/lib/utils';
 import { viFilter } from '@core/lib/vi';
 import {
@@ -46,9 +47,9 @@ export function Combobox({
   options,
   value,
   onValueChange,
-  placeholder = 'Chọn một mục',
-  searchPlaceholder = 'Tìm kiếm…',
-  emptyText = 'Không tìm thấy kết quả',
+  placeholder = messages.combobox.placeholder,
+  searchPlaceholder = messages.combobox.searchPlaceholder,
+  emptyText = messages.combobox.empty,
   disabled = false,
   size = 'md',
   id,

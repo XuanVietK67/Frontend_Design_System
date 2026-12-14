@@ -12,9 +12,9 @@
 
 ## A11y
 
-- Đặt trong `<nav aria-label="Phân trang">`.
-- Nút "Trang trước" / "Trang sau" tự vô hiệu ở trang đầu và trang cuối.
-- Mỗi nút số có `aria-label="Trang N"`; trang đang chọn có `aria-current="page"`; dấu `…` gắn `aria-hidden="true"`.
+- Đặt trong `<nav>` có `aria-label` theo locale đã cài (`Phân trang` / `Pagination`).
+- Nút trang trước / trang sau có `aria-label` theo locale đã cài và tự vô hiệu ở trang đầu và trang cuối.
+- Mỗi nút số có `aria-label` theo locale đã cài (`Trang N` / `Page N`); trang đang chọn có `aria-current="page"`; dấu `…` gắn `aria-hidden="true"`.
 
 ## Không nên
 

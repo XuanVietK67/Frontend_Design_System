@@ -1,6 +1,7 @@
 'use client';
 
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { messages } from '@core/i18n/locale';
 import { getPageItems } from '@core/lib/pagination';
 import { cn } from '@core/lib/utils';
 import { Button } from '@core/ui/button/button';
@@ -22,9 +23,9 @@ export function Pagination({
   const items = getPageItems(page, pageCount);
 
   return (
-    <nav aria-label="Phân trang" className={cn('flex flex-wrap items-center gap-1', className)}>
+    <nav aria-label={messages.pagination.label} className={cn('flex flex-wrap items-center gap-1', className)}>
       <IconButton
-        aria-label="Trang trước"
+        aria-label={messages.pagination.previous}
         variant="outline"
         size="sm"
         disabled={page <= 1}
@@ -47,7 +48,7 @@ export function Pagination({
             key={item}
             variant={item === page ? 'primary' : 'outline'}
             size="sm"
-            aria-label={`Trang ${item}`}
+            aria-label={messages.pagination.page(item)}
             aria-current={item === page ? 'page' : undefined}
             onClick={() => onPageChange(item)}
             className="min-w-control-sm px-2 tabular-nums"
@@ -58,7 +59,7 @@ export function Pagination({
       )}
 
       <IconButton
-        aria-label="Trang sau"
+        aria-label={messages.pagination.next}
         variant="outline"
         size="sm"
         disabled={page >= pageCount}

@@ -3,6 +3,7 @@
 import type { ComponentProps } from 'react';
 import { X } from 'lucide-react';
 import { Dialog as DialogPrimitive } from 'radix-ui';
+import { messages } from '@core/i18n/locale';
 import { cn } from '@core/lib/utils';
 import { IconButton } from '@core/ui/icon-button/icon-button';
 import { sheetContentVariants, type SheetContentVariantProps } from './sheet-variants';
@@ -34,7 +35,7 @@ export function SheetContent({
   className,
   side = 'right',
   showCloseButton = true,
-  closeLabel = 'Đóng',
+  closeLabel = messages.sheet.close,
   children,
   ...props
 }: SheetContentProps) {

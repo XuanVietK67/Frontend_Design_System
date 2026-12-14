@@ -8,14 +8,14 @@
 ## Props
 
 - `Sheet`, `SheetTrigger`, `SheetClose`, `SheetPortal`, `SheetOverlay`, `SheetHeader`, `SheetFooter`, `SheetTitle`, `SheetDescription`.
-- `SheetContent`: `side?: 'right' | 'left'` (mặc định `'right'`), `showCloseButton?: boolean` (mặc định `true`), `closeLabel?: string` (mặc định `'Đóng'`).
+- `SheetContent`: `side?: 'right' | 'left'` (mặc định `'right'`), `showCloseButton?: boolean` (mặc định `true`), `closeLabel?: string` (mặc định theo locale đã cài).
 - Chiều rộng mặc định `w-full max-w-md` (tràn đủ màn 390px và giới hạn gọn trên desktop).
 
 ## A11y
 
 - Dựng trên Radix `Dialog`: khóa focus bên trong, đóng bằng phím `Esc` và trả focus về nút mở (`DS-CORE-32`).
 - Luôn đi kèm `SheetTitle` và `SheetDescription` (hoặc đặt `aria-describedby={undefined}`).
-- Nút "Đóng" dùng `IconButton` với `aria-label="Đóng"`, hiển thị ở góc trên phải nhưng đứng cuối thứ tự Tab theo chủ ý để focus ban đầu rơi vào trường đầu tiên.
+- Nút đóng dùng `IconButton` với `aria-label` theo locale đã cài, hiển thị ở góc trên phải nhưng đứng cuối thứ tự Tab theo chủ ý để focus ban đầu rơi vào trường đầu tiên.
 
 ## Không nên
 
